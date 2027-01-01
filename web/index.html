@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f7fb"><title>TwinLine AGV · Robot control</title>
+<link rel="icon" href="mark.svg"><style>/*STYLE*/</style></head>
+<body class="real">
+<header><div class="wrap bar"><a class="brand" href="/"><img src="mark.svg" width="38" height="38" alt="">TwinLine <b>AGV</b></a>
+<span class="operator">APEX WARCODE</span><button class="bare" id="helpbtn" data-icon="Cpu">Setup guide</button><span class="pill warn" id="mlabel" role="status">Offline</span></div></header>
+<main class="wrap">
+<section id="mobile">
+<div class="heading"><div><h1 id="mtitle">Robot control</h1><p id="mhelp">Three-station loop · Arduino Nano</p></div>
+<div class="actions"><button id="mstop" class="danger" data-icon="OctagonAlert" disabled>Stop robot</button></div></div>
+<article id="connect" class="pad">
+<div id="chooser" role="group" aria-label="Connection">
+<button id="usbtab" aria-pressed="true" data-icon="Cable">Phone / USB</button>
+<button id="esptab" aria-pressed="false" data-icon="Radio">ESP8266 Wi-Fi</button></div>
+<div class="linkrow"><div><h2 id="ctitle">Connect the Nano</h2>
+<p id="hint">Switch off motor power. Attach the USB OTG data cable, then choose the board in Chrome.</p></div>
+<div class="actions" id="usbButtons"><button id="usb" class="primary">Connect USB OTG</button><button id="serial">Web Serial</button><button id="leave" hidden>Disconnect</button></div>
+<div class="actions" hidden id="pairbox"><input class="input" id="pin" placeholder="12-character code" maxlength="12" aria-label="Phone pairing code" autocapitalize="off" autocomplete="off"><button class="primary" id="pair">Pair device</button></div>
+</div><p id="error" role="alert"></p></article>
+<article class="pad" id="helpbox" hidden><h2>Choose your setup</h2><div class="howto"><!--GUIDES--></div>
+<div class="row"><h2>Hardware wiring &amp; acceptance checklist</h2><span class="pill warn">Targets vs recorded results</span></div>
+<div class="helpgrid">
+<div><h3>Pinout &amp; isolation</h3>
+<table class="wiretable">
+<tr><th>Subsystem</th><th>Connections</th></tr>
+<tr><td>QTR-8A array</td><td>A0–A7 left to right; IR emitters on; dark tape reads higher</td></tr>
+<tr><td>TB6612FNG</td><td>PWMA/AIN1/AIN2: D5/D2/D3 (Left); PWMB/BIN1/BIN2: D6/D4/D7 (Right); STBY: D8 (no fixed high strap)</td></tr>
+<tr><td>HC-SR04</td><td>TRIG: D9, ECHO: D10 (valid echo ≥ 25 cm required)</td></tr>
+<tr><td>Interlocks</td><td>D12 → GND via normally-open switch (open at boot); independent physical motor cut-off on VM</td></tr>
+<tr><td>Optional ESP8266</td><td>NodeMCU D7/GPIO13 RX ← 5V→3.3V divider ← Nano D1 TX; NodeMCU D8/GPIO15 TX → 3.3V→5V → Nano D0 RX; keep GPIO15 low at boot; isolate Nano USB</td></tr>
+</table></div>
+<div><h3>Acceptance checklist</h3>
+<table class="wiretable">
+<tr><th>Test</th><th>Proposed Target</th><th>Recorded Hardware Result</th></tr>
+<tr><td>Station delivery</td><td>30 trials (10/station, empty &amp; 100 g): stop ≤ 5 cm in ≥ 29/30; 0 wrong handovers</td><td>Not recorded (bench trial pending)</td></tr>
+<tr><td>Obstacle stop</td><td>10 trials ≤ 0.2 m/s (empty &amp; 100 g): 0 contact; log min clearance &amp; stop distance</td><td>Not recorded (bench trial pending)</td></tr>
+<tr><td>Fault response</td><td>9 trials (3× link drop, 3× remote loss, 3× remove line): drive off in 9/9, manual restart</td><td>Not recorded (bench trial pending)</td></tr>
+<tr><td>Timing</td><td>60 s telemetry &amp; 20 stops: 100 Hz nominal line sampling, 10 Hz display; separate delay vs brake</td><td>Not recorded (bench trial pending)</td></tr>
+</table></div>
+</div>
+</article>
+<div class="grid" id="realgrid">
+<article class="mapcard"><div class="cardhead"><h2>Route map</h2><span class="spacer"></span><span id="routeState">Waiting for station</span></div><div id="realmap"><div id="floor"></div></div>
+<div id="routeCaption"><i></i><span id="routeInfo">The robot appears after you set a starting station.</span></div></article>
+<article class="pad mission"><div class="row"><h2>Mission</h2><span id="mstate" class="pill warn">Offline</span></div>
+<div class="note" id="mnote">Connect to the robot to enable commands.</div>
+<label class="fieldlabel" for="destination">Destination</label><select id="destination" disabled><option value="1">Parts store</option><option value="2" selected>Assembly</option><option value="3">Inspection</option></select>
+<div id="ack" class="muted" role="status">No command sent</div><button id="maincmd" class="primary" disabled>Dispatch</button><p id="confirmmsg" role="status"></p></article>
+<article class="pad" id="sensorbox"><div class="row"><h2>Line sensors</h2><span id="mclock" class="muted">No data</span></div><div id="mir" class="readings"></div>
+<div id="nums"></div></article>
+<article class="pad" id="drive"><div class="row"><h2>Motor output</h2><span class="muted">PWM · 0–255</span></div>
+<div class="motors"><div><span>Left</span><strong id="lpwm">—</strong><div class="track"><div id="lbar"></div></div></div>
+<div><span>Right</span><strong id="rpwm">—</strong><div class="track"><div id="rbar"></div></div></div></div>
+<div class="row"><span>Front range</span><b id="front">—</b></div><div class="row"><span>Motor enable</span><b id="arm">—</b></div><p>PWM shows drive commands. Wheel speed and exact position are unmeasured.</p></article>
+<article class="pad" id="configure"><h2>Station setup</h2><p>Open D12 and switch off motor power. During calibration, sweep all sensors over the tape and floor.</p>
+<button id="calibrate" disabled>Calibrate · 7 seconds</button><select aria-label="Starting station" id="home"><option value="1">Parts store</option><option value="2">Assembly</option><option value="3">Inspection</option></select><button id="sethome" disabled>Set starting station</button></article>
+<article class="pad" id="tunephone"><h2>Onboard PID</h2><p id="activepid">Connect the board to read the current gains.</p>
+<div class="pidinputs"><label>Kp<input type="number" id="mp" min="5" max="25" disabled class="input"></label><label>Ki<input type="number" id="mi" min="0" max="3" disabled class="input"></label><label>Kd<input type="number" id="md" min="0" max="15" disabled class="input"></label></div><button disabled id="sendpid">Apply while disarmed</button></article>
+<article class="pad" id="sharing"><h2>Remote dashboard</h2><p id="remotehint"></p><strong id="code"></strong><button id="share" disabled>Enable pairing</button></article>
+<article class="pad" id="livehistory"><div class="row"><h2>Trip events</h2><button id="download" disabled data-icon="Download">CSV</button></div><div id="mlog">No events recorded on this device.</div></article>
+</div><p class="note" id="safety">Supervised prototype · Keep a physical motor cut-off within reach. The on-screen stop depends on the connection.</p></section>
+<footer><span>Team Apex Warcode &nbsp; / &nbsp; TwinLine AGV</span><a id="simlink" class="textlink" href="/sim" hidden>Guided demo (SIMULATION) ↗</a><a id="lablink" class="textlink" href="/lab" hidden>Advanced lab (SIMULATION) ↗</a></footer></main>
+<script>/*APP*/</script></body></html>

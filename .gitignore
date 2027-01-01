@@ -1,0 +1,18 @@
+# Backups & archives
+backup_previous_project/
+backup_v2_live/
+*.zip
+
+# Python & C++ build artifacts
+__pycache__/
+*.pyc
+*.exe
+*.o
+*.out
+
+# Superseded / local prompt artifacts
+TwinLine.py
+TwinLine_Mobile.html
+TwinLine_Antigravity_Prompt.md
+TwinLine_AGV_JISTech_2K27_Proposal.pdf
+TwinLine_AGV_Mobile_Proposal.pdf

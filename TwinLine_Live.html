@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f7fb"><title>TwinLine AGV · Robot control</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MiA0MiI+PHJlY3Qgd2lkdGg9IjQyIiBoZWlnaHQ9IjQyIiByeD0iMTIiIGZpbGw9IiMwMDZlNjMiLz48ZyBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIzLjYiPjxwYXRoIGQ9Ik0xMCAyOVYxOFExMCAxMSAxNyAxMUgzMU0zMiAxM1YyNFEzMiAzMSAyNSAzMUgxMSIvPjwvZz48cGF0aCBkPSJNMTcgMjFIMjUiIHN0cm9rZT0iIzQ5ZTRiZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjMuOCIvPjwvc3ZnPg=="><style>*{box-sizing:border-box} :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#191c2b;background:#f6f7fb;--purple:#6845e8;--text:#191c2b;--line:#e4e6ef;--muted:#687087;--soft:#f0edff;--green:#11845f;font-synthesis:none}
+body,h1,h2,h3,p{margin:0}button,a,input,select{font:inherit}a{text-decoration:none;color:inherit}button,select{cursor:pointer}button,select,input{color:inherit}
+button,select,.input{border:1px solid #dfe1ec;border-radius:9px;background:white;min-height:41px;font-size:.9rem;font-weight:560;padding:9px 15px;box-shadow:0 1px 2px #25265506}button,.brand,nav a,.tools,.bar,.heading,.title,.actions,.cardhead,.row,.mode,.mapname,.live,.pill,.legend,.legend span,.centerstatus,.fieldlabel,.logtools,footer{display:flex;align-items:center;gap:9px}
+button{justify-content:center;transition:background .16s,box-shadow .16s;white-space:nowrap}button:hover,select:hover{background:#f6f5fd;box-shadow:0 1px 3px #20205613}
+button:disabled{opacity:.48;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9d87f7;outline-offset:2px}
+svg{display:block;flex-shrink:0}.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.85}
+header{background:white;border-bottom:1px solid var(--line)}.wrap{width:min(91%,1376px);margin:auto}.bar{height:76px;justify-content:space-between}
+.brand{font-weight:750;font-size:1.38rem;letter-spacing:-.9px;gap:0}.brand b{color:var(--purple);margin-left:5px}.brand img{margin-right:11px}
+nav{display:flex;align-self:stretch;gap:clamp(18px,2.6vw,44px)}nav a{position:relative;font-size:.94rem;font-weight:530;color:#60677b;white-space:nowrap}
+nav a.selected,nav a:hover,.textlink{color:var(--purple)}nav a.selected:after{content:'';position:absolute;bottom:-1px;height:3px;border-radius:3px;background:var(--purple);width:100%}
+.tools{gap:14px}.divider{width:1px;height:24px;background:var(--line)}.mode,.icon,.avatar,.bare{background:transparent;border:0;min-height:0;box-shadow:none;padding:0}.mode{font-size:.83rem;gap:7px;font-weight:600;color:#6743dc;background:var(--soft);border-radius:30px;padding:8px 13px}.mode .ic{width:16px;height:16px}
+.icon,.avatar{width:34px;height:34px;color:#505870}.avatar{background:#e6e0ff;color:#5b40ce;border-radius:50%;font-size:.84rem;font-weight:700;width:37px;height:37px}.tools .icon .ic{width:21px;height:21px}
+.heading{margin:32px 0 25px;justify-content:space-between}.heading p{color:var(--muted);font-size:.95rem;margin-top:7px;line-height:1.45}h1{font-size:clamp(1.7rem,2.3vw,2.25rem);letter-spacing:-1.15px;font-weight:700}h2{font-size:1.125rem;font-weight:650;letter-spacing:-.45px}h3{font-size:1rem;letter-spacing:-.2px}p{line-height:1.55}.actions{gap:12px}
+.danger,.primary{border-color:transparent;color:white}.danger{background:#df3847}.danger:hover{background:#c62c3d}.primary{background:var(--purple)}.primary:hover{background:#5836d0}
+.grid{display:grid;grid-template-columns:minmax(0,2.15fr) minmax(345px,1fr);gap:21px}
+article,dialog{background:#fff;box-shadow:0 2px 5px #20225004,0 1px 2px #20225004;border:1px solid #e1e4ef;border-radius:17px;min-width:0;overflow:hidden}
+.cardhead{height:64px;padding:0 23px;gap:13px}.spacer{flex:1}.muted,.mapname,.bare{font-size:.88rem;color:var(--muted);font-weight:450}.mapname .ic,.bare .ic{width:16px;height:16px}
+.live,.pill{font-size:.81rem;font-weight:600;color:var(--green);gap:7px}.live:before,.pill:before,.dot:before{content:"";display:inline-block;border-radius:100%;width:7px;height:7px;background:currentColor}
+.live:before{background:#14b785;box-shadow:0 0 0 4px #dff8ee}.pill{padding:6px 10px;background:#e5f8f0;border-radius:30px}.pill.warn,.warn{background:#fff4d9;color:#965300}.pill.error,.error{background:#ffe9ed;color:#ba2540}
+.mapcard,.mission{display:flex;flex-direction:column}.mapcard .cardhead{border-bottom:1px solid var(--line);padding-right:14px}.mapcard .live{margin-left:6px}.mapcard .icon{margin-left:1px}
+#map{position:relative;flex:1;min-height:clamp(342px,29vw,455px);background:#f8f9fe;overflow:hidden;border-radius:0 0 16px 16px;user-select:none}
+#floor{position:absolute;inset:0;transform-origin:center}#scene{width:100%;height:100%;overflow:visible}#scene text{font-family:inherit}
+.zoom,.legend{position:absolute;bottom:15px;border:1px solid var(--line);background:white;box-shadow:0 2px 6px #3844780b;border-radius:9px;overflow:hidden}
+.zoom{right:15px;display:flex}.zoom button{border:0;border-radius:0;padding:0;width:34px;min-height:33px;color:#495169}.zoom button+button{border-left:1px solid var(--line)}.zoom .ic{width:16px}
+.legend{left:15px;font-size:.78rem;font-weight:500;color:#535970;padding:9px 12px;gap:16px}.legend i{width:18px;height:4px;border-radius:4px;background:#7854ee}.legend span+span i{background:#b5bed1}
+.mapcard.full{position:fixed;inset:3vh 3vw;z-index:4;box-shadow:0 0 0 100vmax #16162f99}.full #map{min-height:0}
+#job{padding:0 23px 23px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:15px}.route{position:relative;display:grid;gap:20px;margin-top:4px}.route:before{content:"";position:absolute;left:19px;top:35px;bottom:35px;border-left:2px dotted #bdb3ed}.stop{display:flex;align-items:center;gap:13px;position:relative}.symbol{display:grid;place-items:center;background:#f1f3f8;color:#606b83;border-radius:11px;width:40px;height:40px;flex-shrink:0}.symbol .ic{width:20px;height:20px}.stop:last-child .symbol,.accent{background:var(--soft);color:var(--purple)}
+small{display:block;font-size:.81rem;font-weight:450;color:var(--muted);line-height:1.45}.stop b{display:block;font-size:1.04rem;letter-spacing:-.35px;font-weight:620;margin-top:2px}.stop .id{margin-left:auto;font-size:.78rem;color:#737b91}
+.progress{padding:4px 0}.row{justify-content:space-between}.progress .row{font-size:.88rem;font-weight:520}.progress strong,.purple{color:var(--purple)}.track{border-radius:20px;height:8px;background:#eeecf7;margin:12px 0}.track div{height:100%;background:var(--purple);border-radius:20px;transition:width .2s linear}.progress small{display:flex;align-items:center;gap:6px}.progress .ic{width:15px;height:15px}.btns{display:grid;gap:10px}.btns button{width:100%;height:43px}
+#job .alert,.note{font-size:.88rem;border-radius:9px;padding:12px 14px;line-height:1.5}.note{background:#f5f4fe;color:#554099;margin:15px 0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);padding:3px 0 20px}.metric{padding:0 24px;min-width:0}.metric+.metric{border-left:1px solid var(--line)}.fieldlabel{font-size:.88rem;color:var(--muted);font-weight:500;gap:7px}.fieldlabel .ic{width:17px}.metric strong{display:inline-block;font-size:1.65rem;letter-spacing:-.85px;margin:9px 5px 3px 0;font-weight:670;font-variant-numeric:tabular-nums}.unit{font-size:.88rem;color:var(--muted)}.spark{width:100%;height:45px;overflow:visible}
+.readings{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:5px 23px 0}.ir{text-align:center;font-size:.77rem;color:var(--muted)}.shaft{height:56px;background:#f1f2f8;border-radius:5px;display:flex;align-items:end;margin-bottom:6px;overflow:hidden}.shaft div{width:100%;background:#b9abfa;border-radius:4px;transition:height .12s,background .2s}.centerstatus{justify-content:center;font-size:.86rem;color:var(--green);margin:14px 0 18px;gap:6px;font-weight:550}.centerstatus .ic{width:16px}
+.recent{margin-top:21px}.textlink{font-size:.88rem;font-weight:560}.textlink:hover{text-decoration:underline}.event{border-top:1px solid #eceef4;padding:15px 23px;display:flex;align-items:center;gap:13px}.event .symbol{width:34px;height:34px}.event .ic{width:17px}.event div:nth-child(2){flex:1}.event b{font-size:.94rem;font-weight:570}.event time{font-size:.81rem;color:var(--muted)}
+footer{justify-content:space-between;padding:25px 0 36px;font-size:.83rem;color:var(--muted)}
+dialog{width:min(440px,94vw);border:none;box-shadow:0 20px 100px #16163040;padding:24px;color:inherit;overflow:auto}dialog::backdrop{background:#14192c63;backdrop-filter:blur(3px)}dialog h2{font-size:1.33rem}dialog p,.pad p{font-size:.95rem;color:#646c82;margin:13px 0 19px}dialog .btns{margin-top:20px}dialog label{display:block;font-size:.89rem;font-weight:570;margin:15px 0 8px}
+select{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23596579' stroke-width='1.8'/%3E%3C/svg%3E") right 13px center no-repeat;padding-right:35px}dialog select{width:100%}.choices{display:grid;gap:9px}.choices button{justify-content:flex-start;gap:12px;text-align:left;white-space:normal}.choices small{margin-top:4px}.choices .ic{color:var(--purple)}
+#toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);width:max-content;max-width:90%;color:white;background:#242237;border-radius:11px;box-shadow:0 7px 30px #24223733;padding:14px 20px;z-index:10;font-size:.94rem;pointer-events:none}#toast:empty{display:none}
+.pad{padding:23px}.pad h2{margin-bottom:14px}.tunegrid{display:grid;grid-template-columns:minmax(305px,1fr) minmax(0,1.65fr);gap:21px}.gain{margin:19px 0}.gain label{font-weight:550;font-size:.94rem}.gain output{color:var(--purple);font-weight:650;padding:6px 10px;background:var(--soft);border-radius:8px}input[type=range]{width:100%;accent-color:var(--purple);margin:12px 0}.logtools{flex-wrap:wrap;padding-bottom:17px}.logtools input{flex:1;min-width:145px;font-weight:430}.empty{padding:45px 12px;text-align:center;color:var(--muted)}.trialchart{width:100%;background:#fafaff;border-radius:10px;border:1px solid var(--line);margin:18px 0}.compare{display:grid;grid-template-columns:2fr 1fr 1fr;gap:9px;border-bottom:1px solid var(--line);padding:13px 0;font-size:.92rem}.compare span:not(:first-child){text-align:right}.key{display:flex;align-items:center;gap:15px;font-size:.88rem;color:var(--muted)}.key i{display:inline-block;width:15px;height:4px;border-radius:5px;margin-right:5px;background:#9ea7bb}.key span+span i{background:var(--purple)}
+[hidden]{display:none!important}
+@media(min-width:1550px){.heading{margin:39px 0 29px}.cardhead{height:71px}#job{padding:0 27px 27px}.metrics{padding:10px 0 25px}.shaft{height:67px}}
+@media(max-width:1100px){.wrap{width:94%}.bar{height:70px}.tools{gap:8px}.brand{font-size:1.18rem}.brand img{width:33px;height:33px}nav a{font-size:.89rem;gap:6px}.grid{gap:15px;grid-template-columns:minmax(0,1fr) 316px}.metric{padding:0 15px}.cardhead{padding:0 17px}.readings{margin-inline:17px}#job{padding:0 17px 17px}.heading{margin:24px 0 20px}.divider{display:none}.mapname{display:none}}
+@media(max-width:850px){.bar{flex-wrap:wrap;height:auto;padding-top:14px;gap:10px}nav{order:3;width:100%;justify-content:center;gap:7vw}nav a{padding:13px 0}.grid,.tunegrid{grid-template-columns:1fr}.heading{align-items:start;flex-wrap:wrap;gap:15px}.heading .actions{flex-wrap:wrap}.heading p{font-size:.9rem}.cardhead{height:55px}#map{min-height:0;aspect-ratio:2/1}#job{gap:19px}.route{grid-template-columns:1fr 1fr;gap:17px}.route:before,.stop .id{display:none}.btns{grid-template-columns:1fr 1fr}dialog .btns,.tunegrid .btns{grid-template-columns:1fr}.btns button:only-child{grid-column:1/-1}.array .shaft{height:64px}.mapname{display:flex}.tools{gap:12px}.legend,.zoom{bottom:9px}.zoom{right:8px}.legend{left:8px}.full #map{aspect-ratio:auto}.full{inset:12px!important}.metric{padding:0 18px}}
+@media(max-width:580px){.wrap{width:93%}.brand{font-size:1.13rem}.brand img{width:30px;height:30px;margin-right:7px}.tools{gap:6px}.avatar{display:none}.mode{font-size:.76rem;padding:7px 9px}.tools .icon{width:28px}nav{justify-content:space-between;gap:0}nav a{font-size:.84rem;gap:5px}nav a .ic{width:15px}.actions{width:100%;gap:9px}.actions button{flex:1;padding:9px;font-size:.84rem}.heading{margin:22px 0 16px}.heading p{font-size:.85rem}.heading h1{font-size:1.7rem}h2{font-size:1.03rem}.cardhead{padding:0 15px;gap:8px}.mapcard .cardhead{padding-right:8px}#map{aspect-ratio:1.6/1}#floor{bottom:31px}.legend{padding:7px 8px;font-size:.71rem;gap:8px}.legend span{gap:5px}.legend i{width:12px}.zoom button{min-height:28px;width:28px}.mapname{font-size:.78rem}.mapname .ic{display:none}.stop{gap:8px}.stop b{font-size:.94rem}.symbol{width:32px;height:34px}.symbol .ic{width:17px}.btns button{font-size:.84rem;padding:7px;gap:6px}.metric{padding:0 10px}.fieldlabel{font-size:.76rem;gap:4px}.fieldlabel .ic{display:none}.metric strong{font-size:1.33rem}.unit{font-size:.76rem}.spark{height:34px}.event{padding:13px 12px;gap:9px}.event small,.event time{font-size:.75rem}.event b{font-size:.85rem}.recent{margin-top:15px}footer{flex-wrap:wrap;gap:13px}.logtools{display:grid;grid-template-columns:1fr 1fr}.logtools input{grid-column:1/-1}.logtools button,.logtools select{min-width:0;font-size:.84rem}.pad{padding:17px}.compare{font-size:.85rem}.textlink{font-size:.82rem}.route{gap:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:850px){#map{flex:0 0 auto;width:100%}.full #map{flex:1}#inspection{align-items:start;flex-wrap:wrap}}
+@media(max-width:405px){.mapname{display:none}.legend{gap:5px;font-size:.67rem}.metric strong{font-size:1.15rem}.unit{font-size:.73rem}.metric{padding:0 8px}.fieldlabel{min-height:28px}.stop .symbol{display:none}.btns button{white-space:normal}}
+
+body.real nav,body.real .tools,body.real main>.heading,body.real main>section:not(#mobile),body.real footer .bare{display:none!important}
+body.real .bar:after{content:"Mobile edition";color:var(--purple);font-size:.86rem;font-weight:600;background:#f1efff;border-radius:24px;padding:7px 12px}
+body.real .bar{padding-block:16px}body.real main{max-width:1150px}
+#mobile .actions{flex-wrap:wrap}#mobile .pad h2{margin:0}
+#mobile .pad{padding:21px}#connect{margin-bottom:20px}#connect p{margin:10px 0 12px}#mobile #error{margin:8px 0 0;color:#b12641}#error:empty,#confirmmsg:empty{display:none}
+#realmap{position:relative;flex:1;background:#f8f9fe;min-height:275px;overflow:hidden}#realmap svg{position:absolute;inset:0;width:100%;height:100%}
+#realgrid{grid-template-columns:minmax(0,1.6fr) minmax(315px,1fr);gap:16px}
+#mobile select{margin:9px 0 14px;width:100%}#mobile .row{flex-wrap:wrap}
+#realmap #floor{bottom:0}#realgrid>*{min-width:0}#mir{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}#mir .ir{font-size:clamp(10px,2.9vw,13px)}
+#mobile .pidinputs label{min-width:0}#mobile .cardhead{flex-wrap:wrap;height:auto;padding-block:14px}
+#mobile .pill{white-space:nowrap}#realgrid .readings{margin:18px 0}
+#mobile button{min-height:44px}#nums,#mlog{font-size:.93rem}
+#nums .row,#mlog .row{border-top:1px solid var(--line);padding:10px 0}
+#mlog{margin-top:12px}#mobile .pidinputs{display:flex;gap:10px;margin:13px 0}
+#mobile .pidinputs input{width:100%;margin-top:6px}
+#code{display:block;font-family:monospace;font-size:1.4rem;color:var(--purple);letter-spacing:2px;margin:10px 0}
+#mobile .row small{font-size:.85rem}#livehistory{grid-column:1/-1}#mstop{position:relative}
+body.real #mobile .heading{position:sticky;top:0;z-index:3;background:#f6f7fb;padding:12px 0;margin:10px 0 10px}
+#pin{min-width:135px;flex:1}#mobile #confirmmsg{margin:9px 0 0;color:var(--purple)}
+@media(max-width:850px){#realgrid{grid-template-columns:1fr}#realmap{flex:none;aspect-ratio:2;min-height:160px}#mobile .pad{padding:16px}#mobile #mhelp{display:none}body.real #mobile .heading h1{font-size:1.35rem}#mobile .heading .actions{width:auto}#mobile .heading{align-items:center;gap:5px}#mobile .btns{display:block}#mobile button{white-space:normal}#mobile #demo .ic{display:none}#mobile #demo{font-size:.8rem}body.real .bar:after{font-size:.75rem}#mobile .heading .actions:has(#demo[hidden]){margin-left:auto}}
+@media(max-width:450px){#mobile .heading:has(#demo:not([hidden])) h1{display:none}#mobile .heading .actions{width:100%}#mobile .heading .actions:has(#demo[hidden]){width:auto}}
+
+
+body.real .bar:after{display:none}
+body.real .bar,body.real main{max-width:1160px}
+body.real .bar{gap:16px;flex-wrap:nowrap}
+.operator{margin-left:auto;font-size:11px;letter-spacing:1.8px;color:#69738a;font-weight:700}
+body.real .bar .pill{white-space:nowrap}
+#helpbtn{font-size:.83rem;color:#505870;padding:6px 10px;border-radius:8px}#helpbtn:hover{background:#f0edff;color:var(--purple)}
+#helpbox{margin-bottom:18px;border:1px solid #dedff1;border-radius:16px;background:white}
+.helpgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+.helpgrid h3{margin-bottom:8px;font-size:.95rem;color:var(--purple)}
+.wiretable{width:100%;border-collapse:collapse;font-size:.82rem}.wiretable th,.wiretable td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.4}
+body.real #mobile .heading{margin:9px 0;flex-wrap:nowrap}
+#mobile .heading .actions{width:auto;margin-left:auto}
+#mobile .heading h1{letter-spacing:-.8px}
+#mobile #mstop{min-height:44px;white-space:nowrap}
+#connect{position:relative;display:flex;flex-direction:column;gap:16px}
+#chooser{display:flex;gap:4px;border-radius:12px;background:#f1f3f9;width:fit-content;max-width:100%;padding:4px}
+#chooser button{flex:1;white-space:nowrap;box-shadow:none;background:transparent;border:0;color:#59617a;min-height:38px}
+#chooser [aria-pressed="true"]{background:white;color:#5b3cda;box-shadow:0 1px 5px #22274b22}
+#chooser .ic{width:17px;height:17px}
+.linkrow{display:flex;align-items:center;gap:18px;justify-content:space-between}
+.linkrow>div:first-child{flex:1}
+#connect p{color:#60677b;font-size:.91rem;margin:6px 0 0;line-height:1.48}
+#connect #error{margin:0}
+#connect .actions{gap:7px}
+#mobile .pad p:not(#error,#confirmmsg){line-height:1.5;color:#60677b;font-size:.91rem}
+#realgrid{grid-template-columns:minmax(0,1.58fr) minmax(325px,1fr)}
+#realgrid article{border-radius:16px;background:white;border:1px solid var(--line);box-shadow:0 3px 10px #26325405}
+#connect{border:1px solid #dedff1;border-radius:16px;background:white}
+#realgrid .mapcard{overflow:hidden}
+#mobile h2{font-size:1.07rem;letter-spacing:-.3px}
+#realmap{min-height:0;aspect-ratio:840/394;flex:auto;background:#f8f9ff}
+#routeState{font-size:.82rem;color:var(--muted);font-weight:500}
+#routeCaption{display:flex;align-items:center;gap:9px;padding:13px 19px;border-top:1px solid var(--line);font-size:.83rem;color:#626a82}
+#routeCaption i{background:#a3acc2;width:8px;height:8px;flex:none;border-radius:50%}
+#mobile[data-motion="drive"] #routeCaption i{background:var(--purple);box-shadow:0 0 0 4px #eeeaff}
+#mobile[data-motion="drive"] #flow{animation:travel .95s linear infinite}
+#mobile[data-motion="drive"] #vehicle>circle:first-child{animation:ring 1.6s ease-out infinite;transform-origin:0 0}
+#mobile[data-motion="drive"] #routeState{color:var(--purple)}
+#mobile[data-motion="drive"] #routeState:before{content:"→ ";font-weight:bold}
+@keyframes travel{to{stroke-dashoffset:-42}}
+@keyframes ring{from{transform:scale(.75);opacity:1}to{transform:scale(1.45);opacity:0}}
+#mobile .mission .note{margin:18px 0;font-size:.93rem;line-height:1.5}
+#maincmd{width:100%;margin-top:auto}
+#ack{margin:0 0 14px;line-height:1.45}
+#realgrid #drive p{margin-top:10px}
+#realgrid .row{gap:8px}
+#mobile .pad>p{margin-top:12px}
+#mobile #nums .row,#mobile #drive>.row:not(:first-child){border-top:1px solid var(--line);padding-block:12px;font-size:.92rem}
+#configure #calibrate{margin:15px 0 5px}
+#livehistory,#sharing{grid-column:1/-1}
+#mir .shaft{height:74px}
+#mir .shaft div{width:100%;transition:height .11s linear}
+#mir .ir{font-variant-numeric:tabular-nums}
+#mir .ir small{display:block;font-weight:600;margin-top:6px;letter-spacing:.3px}
+.motors{display:flex;gap:19px;margin:18px 0}
+.motors>div{flex:1}
+.motors span{font-size:.82rem;color:var(--muted)}
+.motors strong{display:block;font-size:1.6rem;margin-top:3px;font-variant-numeric:tabular-nums}
+.motors .track div{width:0;transition:width .12s linear}
+#mlog{font-size:.9rem;color:#5e637c}
+#mobile #safety{margin:20px 0}
+#mobile #pairbox{flex:1}
+#mobile .pad{min-width:0}
+#mobile .pidinputs input{min-width:0}
+#mobile #usbButtons button{white-space:nowrap}
+@media(max-width:850px){
+ #realgrid,.helpgrid{grid-template-columns:minmax(0,1fr)}
+ .linkrow{flex-direction:column;align-items:stretch;gap:12px}
+ #realgrid .mission{grid-row:2}
+ #mobile #chooser{width:100%}
+ #mobile #chooser button{font-size:.84rem;padding-inline:7px}
+ #realmap{aspect-ratio:840/394;flex:none}
+ #mobile .mission .note{margin:12px 0}
+ .operator{display:none}
+ #realgrid .cardhead{padding:15px 16px;gap:5px}
+ #routeCaption{padding:12px 16px}
+ #mobile #usbButtons button{flex:auto}
+ #mobile .heading h1{display:block!important;font-size:1.3rem}
+ #mobile .heading .actions{flex:0 0 auto;width:auto}
+}
+@media(max-width:385px){#chooser .ic{display:none}#mobile #chooser button{font-size:.77rem}#mobile #routeState{font-size:.74rem}#mobile #mstop{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){#mobile *,#mobile *:before{animation:none!important;transition:none!important}}
+
+:root{--purple:#006e63;--soft:#ddf4ed;--green:#00765a;--text:#112c35;--line:#d5e3e0}
+body.real{background:#eff6f3;color:#122d36}body.real #mobile .heading{background:#eff6f3}
+body.real .primary{background:#006e63}body.real .primary:enabled:hover{background:#00594f}
+#mobile #chooser{background:#eaf4f0}#mobile #chooser [aria-pressed=true]{color:#006458}
+#mobile .note{background:#e8f6f1;color:#184f48}
+#mobile #safety{background:#fff2d9;color:#694300}
+#realmap{background:#f2f9f7}
+#mobile #helpbox{margin-bottom:18px}#mobile .howto{margin:15px auto}
+.howto details{background:#f6faf8;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:12px 15px;line-height:1.6}
+.howto summary{cursor:pointer;font-weight:700;color:#006458}
+.howto ol{padding-left:22px}.howto li{margin:8px 0}
+.howto pre{padding:12px;background:#12333c;color:#c4fff0;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px}
+.howto p{margin:10px 0}.howto{overflow-wrap:anywhere}
+body.real footer{flex-wrap:wrap;gap:14px}
+#mobile #helpbox .helpgrid>div{min-width:0;overflow:auto}
+@media(max-width:660px){body.real .bar{gap:7px;flex-wrap:wrap}body.real .bar .brand{font-size:1rem}#helpbtn{padding:4px;font-size:13px}#helpbtn .ic{display:none}#mobile #helpbox{padding:12px}}
+</style></head>
+<body class="real">
+<header><div class="wrap bar"><a class="brand" href="/"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MiA0MiI+PHJlY3Qgd2lkdGg9IjQyIiBoZWlnaHQ9IjQyIiByeD0iMTIiIGZpbGw9IiMwMDZlNjMiLz48ZyBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIzLjYiPjxwYXRoIGQ9Ik0xMCAyOVYxOFExMCAxMSAxNyAxMUgzMU0zMiAxM1YyNFEzMiAzMSAyNSAzMUgxMSIvPjwvZz48cGF0aCBkPSJNMTcgMjFIMjUiIHN0cm9rZT0iIzQ5ZTRiZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjMuOCIvPjwvc3ZnPg==" width="38" height="38" alt="">TwinLine <b>AGV</b></a>
+<span class="operator">APEX WARCODE</span><button class="bare" id="helpbtn" data-icon="Cpu">Setup guide</button><span class="pill warn" id="mlabel" role="status">Offline</span></div></header>
+<main class="wrap">
+<section id="mobile">
+<div class="heading"><div><h1 id="mtitle">Robot control</h1><p id="mhelp">Three-station loop · Arduino Nano</p></div>
+<div class="actions"><button id="mstop" class="danger" data-icon="OctagonAlert" disabled>Stop robot</button></div></div>
+<article id="connect" class="pad">
+<div id="chooser" role="group" aria-label="Connection">
+<button id="usbtab" aria-pressed="true" data-icon="Cable">Phone / USB</button>
+<button id="esptab" aria-pressed="false" data-icon="Radio">ESP8266 Wi-Fi</button></div>
+<div class="linkrow"><div><h2 id="ctitle">Connect the Nano</h2>
+<p id="hint">Switch off motor power. Attach the USB OTG data cable, then choose the board in Chrome.</p></div>
+<div class="actions" id="usbButtons"><button id="usb" class="primary">Connect USB OTG</button><button id="serial">Web Serial</button><button id="leave" hidden>Disconnect</button></div>
+<div class="actions" hidden id="pairbox"><input class="input" id="pin" placeholder="12-character code" maxlength="12" aria-label="Phone pairing code" autocapitalize="off" autocomplete="off"><button class="primary" id="pair">Pair device</button></div>
+</div><p id="error" role="alert"></p></article>
+<article class="pad" id="helpbox" hidden><h2>Choose your setup</h2><div class="howto"><details><summary>Prepare the Arduino Nano</summary><p>Do this before using any real connection • Classic 5 V ATmega328P Nano</p><ol><li><strong>Keep drive power disconnected</strong> Open D12 before boot. Disconnect ESP signal wires and leave the motor supply off. Preserve your existing firmware source before uploading. Use a physical motor cut-off independent of software.</li><li><strong>Install the sketch</strong> In Arduino IDE install Arduino AVR Boards. Open TwinLineNano/TwinLineNano.ino. Select Arduino Nano, the matching ATmega328P processor or old bootloader, and its USB port. Click Verify. Upload only after verification succeeds.</li><li><strong>Check communication</strong> In Serial Monitor select 115200 baud. Expect fresh lines beginning TL1, roughly ten times a second. Close Serial Monitor and disconnect the computer before attaching the phone or ESP.</li><li><strong>Connect the sensors with power off</strong> QTR-8A analog outputs go to A0 through A7, from the robot’s left to right. Keep emitters on. HC-SR04 TRIG goes to D9 and ECHO to D10. The firmware requires a valid echo.</li><li><strong>Connect the driver and interlock</strong> TB6612FNG left PWMA, AIN1, AIN2 go to D5, D2, D3. Right PWMB, BIN1, BIN2 go to D6, D4, D7. STBY goes to D8 and must default low. Connect D12 to GND through a normally open switch.</li><li><strong>Check power with a supervisor</strong> Use rated motor power on VM through a fuse and physical cut-off. Use compatible logic power on VCC and a shared ground. Verify stall current and USB current limits. Prevent backfeeding. Never power motors from USB or a Nano pin.</li></ol><p><strong>Pass condition</strong> With the enable switch open and the controller connected, the page shows Disarmed. Do not proceed if the wheels start on boot or a sensor fails to respond.</p></details><details><summary>Use the attached phone</summary><p>No ESP needed • Start with the Nano checks on page 2</p><ol><li><strong>What to have ready</strong> Use an Android phone with USB host support, current Chrome, a USB OTG adapter and a data cable matching your Nano. Support depends on the phone and USB chip. Leave D0 and D1 free.</li><li><strong>Install once</strong> Install Termux from F-Droid. Save TwinLine_Team.py in the phone’s Download folder. Open Termux and run each command separately. Accept the storage permission request.<pre>pkg update
+pkg install python
+termux-setup-storage</pre></li><li><strong>Start the local server</strong> Run the line below in Termux. Keep it running. If port 8765 is occupied, stop your previous TwinLine server with Ctrl+C first.<pre>python ~/storage/downloads/TwinLine_Team.py</pre></li><li><strong>Connect by cable</strong> With motor power off and D12 open, connect the Nano through OTG. Enable OTG in Android settings if required. Open this address in Chrome on the same phone.<pre>http://127.0.0.1:8765</pre></li><li><strong>Choose the board</strong> Select Phone / USB, then Connect USB OTG. Choose the board and grant access. The adapter targets CH340/CH341 and FT232R. Web Serial is another option if your browser offers it.</li><li><strong>Check the readings</strong> Wait for Connected. Move a strip of black tape under the array. The bars should respond. Keep the screen awake and Chrome in front. Continue with the bench checks on page 6.</li></ol><p><strong>If nothing connects</strong> Check for a charging-only cable, a missing OTG setting, a locked serial port or an unsupported chip. If the file is missing, try python /sdcard/Download/TwinLine_Team.py in Termux.</p></details><details><summary>Control from a second device</summary><p>Mounted phone stays on USB • A second phone or laptop can pair</p><ol><li><strong>Start with a working USB connection</strong> Complete pages 2 and 3. Disable motor power, open D12, disconnect the dashboard and stop its server with Ctrl+C. Keep the Nano attached to the Android phone.</li><li><strong>Make a private network</strong> Turn on a password-protected hotspot on the mounted phone. Disconnect from shared networks. Start the server again with sharing enabled.<pre>python ~/storage/downloads/TwinLine_Team.py --share</pre></li><li><strong>Reconnect the mounted phone</strong> In Chrome reopen the local address below. Connect USB OTG again. Leave this page visible. This is the only phone with a cable to the robot.<pre>http://127.0.0.1:8765</pre></li><li><strong>Find the second device’s address</strong> Join the hotspot from your laptop or another phone. In Wi-Fi details find Gateway, or run ipconfig on Windows and read the Wi-Fi Default Gateway. Replace the example IP below with that gateway.<pre>http://192.168.43.1:8765</pre></li><li><strong>Pair while stationary</strong> On the mounted phone select Enable pairing. On the second device enter the 12-character code and press Pair device within three minutes. One remote can pair. Setup and fault clearing stay on the mounted phone.</li><li><strong>End the session</strong> Stop the robot and cut motor power. Tap Revoke access on the mounted phone, disconnect and stop the server with Ctrl+C. Turn off the hotspot.</li></ol><p><strong>If the page will not open</strong> 127.0.0.1 on the second device points to itself. Check its gateway. Some phones block local clients. Use USB-only mode if needed. Sharing uses plain HTTP on all IPv4 interfaces. Keep it private.</p></details><details><summary>Connect a real NodeMCU</summary><p>Optional alternative to USB • NodeMCU 1.0 (ESP-12E) • No Termux needed</p><ol><li><strong>Prepare the boards separately</strong> Complete page 2. Remove Nano USB and isolate its serial converter from D0 if it can still drive the pin. Keep motors off. In Arduino IDE Preferences add this Additional Boards Manager URL.<pre>https://arduino.esp8266.com/stable/package_esp8266com_index.json</pre></li><li><strong>Install the ESP software</strong> Install esp8266 by ESP8266 Community in Boards Manager and WebSockets by Markus Sattler in Library Manager. Select NodeMCU 1.0 (ESP-12E Module). Connect only the ESP board to the computer for upload.</li><li><strong>Set your password</strong> Open TwinLineESP8266/TwinLineESP8266.ino with Bridge.h and Dashboard.h alongside it. Enter a unique 12–63 character password inside AP_PASSWORD quotes. A blank password disables Wi-Fi. Verify, upload and unplug. Keep the edited file private.</li><li><strong>Wire the serial link with power off</strong> Use a push-pull UART translator with the correct direction on each channel. The sketch uses Serial.swap() at 115200 baud. Share GND. Keep GPIO15 low at boot. Never feed 5 V into ESP inputs.<pre>Nano D1 TX  →  5 V to 3.3 V  →  ESP D7 / GPIO13 RX
+Nano D0 RX  ←  3.3 V to 5 V  ←  ESP D8 / GPIO15 TX</pre></li><li><strong>Power up and join the board</strong> After a wiring review, supply each board with its rated regulated power. Leave D12 open. Join TwinLine-AGV-AP from one phone or laptop using your password. Stay connected even if it says No Internet.</li><li><strong>Open the ESP page</strong> Use the address below and tap Connect ESP8266. The page opens its own WebSocket on port 81. Check for changing Nano readings before page 6.<pre>http://192.168.4.1/</pre></li></ol><p><strong>If Wi-Fi connects but data is blank</strong> Check UART direction, common ground, the level translator and the matching sketches. Use one controller at a time. Shut off power and disconnect ESP UART before switching to Nano USB.</p></details><details><summary>Check before you drive</summary><p>For all real modes • Closed test area • Supervisor at the cut-off</p><ol><li><strong>Calibrate without motor power</strong> With D12 open, tap Calibrate. Sweep all eight sensors over both light floor and dark tape for seven seconds. Each channel needs at least 120 raw counts of contrast. Verify every channel changes.</li><li><strong>Set a known station</strong> Place the array over the Parts store stripe, select Parts store, then Set starting station. The one-way order is Parts store, Assembly, Inspection, then back to Parts store. Use wide stripes with at least seven dark channels.</li><li><strong>Check clearance and enable</strong> Secure the chassis with both wheels raised and clear of hands. Provide a valid front echo at least 25 cm away and a visible line. After checking the cut-off, close D12 and apply the reviewed motor supply. D12 must have been open since boot.</li><li><strong>Test one motion command</strong> Choose a different station. Tap Dispatch twice within five seconds. Verify wheel direction and the Nano reply. Rejected means a condition failed. Unconfirmed means the result is unknown. Check the robot before any retry.</li><li><strong>Test each stop separately</strong> With wheels still raised, test Pause, Stop robot, D12 open, line loss, obstacle, no echo and lost connection. For remote mode start from the remote, then drop its link. If drive continues, use the physical cut-off and stop testing.</li><li><strong>Recover under supervision</strong> Cut motor power, open D12 and fix the cause. Use Reset stop or Clear fault on the controller. Recheck the station. A separate Resume or Dispatch is required. Verify all stops before any unloaded test on a closed track.</li></ol><p><strong>What the dashboard can prove</strong> The 25 cm threshold is provisional. The wheels can coast after drive cuts out. Measure stopping distance. PWM is a command, not measured speed. Verify the actual station before confirming handover.</p></details></div>
+<div class="row"><h2>Hardware wiring &amp; acceptance checklist</h2><span class="pill warn">Targets vs recorded results</span></div>
+<div class="helpgrid">
+<div><h3>Pinout &amp; isolation</h3>
+<table class="wiretable">
+<tr><th>Subsystem</th><th>Connections</th></tr>
+<tr><td>QTR-8A array</td><td>A0–A7 left to right; IR emitters on; dark tape reads higher</td></tr>
+<tr><td>TB6612FNG</td><td>PWMA/AIN1/AIN2: D5/D2/D3 (Left); PWMB/BIN1/BIN2: D6/D4/D7 (Right); STBY: D8 (no fixed high strap)</td></tr>
+<tr><td>HC-SR04</td><td>TRIG: D9, ECHO: D10 (valid echo ≥ 25 cm required)</td></tr>
+<tr><td>Interlocks</td><td>D12 → GND via normally-open switch (open at boot); independent physical motor cut-off on VM</td></tr>
+<tr><td>Optional ESP8266</td><td>NodeMCU D7/GPIO13 RX ← 5V→3.3V divider ← Nano D1 TX; NodeMCU D8/GPIO15 TX → 3.3V→5V → Nano D0 RX; keep GPIO15 low at boot; isolate Nano USB</td></tr>
+</table></div>
+<div><h3>Acceptance checklist</h3>
+<table class="wiretable">
+<tr><th>Test</th><th>Proposed Target</th><th>Recorded Hardware Result</th></tr>
+<tr><td>Station delivery</td><td>30 trials (10/station, empty &amp; 100 g): stop ≤ 5 cm in ≥ 29/30; 0 wrong handovers</td><td>Not recorded (bench trial pending)</td></tr>
+<tr><td>Obstacle stop</td><td>10 trials ≤ 0.2 m/s (empty &amp; 100 g): 0 contact; log min clearance &amp; stop distance</td><td>Not recorded (bench trial pending)</td></tr>
+<tr><td>Fault response</td><td>9 trials (3× link drop, 3× remote loss, 3× remove line): drive off in 9/9, manual restart</td><td>Not recorded (bench trial pending)</td></tr>
+<tr><td>Timing</td><td>60 s telemetry &amp; 20 stops: 100 Hz nominal line sampling, 10 Hz display; separate delay vs brake</td><td>Not recorded (bench trial pending)</td></tr>
+</table></div>
+</div>
+</article>
+<div class="grid" id="realgrid">
+<article class="mapcard"><div class="cardhead"><h2>Route map</h2><span class="spacer"></span><span id="routeState">Waiting for station</span></div><div id="realmap"><div id="floor"></div></div>
+<div id="routeCaption"><i></i><span id="routeInfo">The robot appears after you set a starting station.</span></div></article>
+<article class="pad mission"><div class="row"><h2>Mission</h2><span id="mstate" class="pill warn">Offline</span></div>
+<div class="note" id="mnote">Connect to the robot to enable commands.</div>
+<label class="fieldlabel" for="destination">Destination</label><select id="destination" disabled><option value="1">Parts store</option><option value="2" selected>Assembly</option><option value="3">Inspection</option></select>
+<div id="ack" class="muted" role="status">No command sent</div><button id="maincmd" class="primary" disabled>Dispatch</button><p id="confirmmsg" role="status"></p></article>
+<article class="pad" id="sensorbox"><div class="row"><h2>Line sensors</h2><span id="mclock" class="muted">No data</span></div><div id="mir" class="readings"></div>
+<div id="nums"></div></article>
+<article class="pad" id="drive"><div class="row"><h2>Motor output</h2><span class="muted">PWM · 0–255</span></div>
+<div class="motors"><div><span>Left</span><strong id="lpwm">—</strong><div class="track"><div id="lbar"></div></div></div>
+<div><span>Right</span><strong id="rpwm">—</strong><div class="track"><div id="rbar"></div></div></div></div>
+<div class="row"><span>Front range</span><b id="front">—</b></div><div class="row"><span>Motor enable</span><b id="arm">—</b></div><p>PWM shows drive commands. Wheel speed and exact position are unmeasured.</p></article>
+<article class="pad" id="configure"><h2>Station setup</h2><p>Open D12 and switch off motor power. During calibration, sweep all sensors over the tape and floor.</p>
+<button id="calibrate" disabled>Calibrate · 7 seconds</button><select aria-label="Starting station" id="home"><option value="1">Parts store</option><option value="2">Assembly</option><option value="3">Inspection</option></select><button id="sethome" disabled>Set starting station</button></article>
+<article class="pad" id="tunephone"><h2>Onboard PID</h2><p id="activepid">Connect the board to read the current gains.</p>
+<div class="pidinputs"><label>Kp<input type="number" id="mp" min="5" max="25" disabled class="input"></label><label>Ki<input type="number" id="mi" min="0" max="3" disabled class="input"></label><label>Kd<input type="number" id="md" min="0" max="15" disabled class="input"></label></div><button disabled id="sendpid">Apply while disarmed</button></article>
+<article class="pad" id="sharing"><h2>Remote dashboard</h2><p id="remotehint"></p><strong id="code"></strong><button id="share" disabled>Enable pairing</button></article>
+<article class="pad" id="livehistory"><div class="row"><h2>Trip events</h2><button id="download" disabled data-icon="Download">CSV</button></div><div id="mlog">No events recorded on this device.</div></article>
+</div><p class="note" id="safety">Supervised prototype · Keep a physical motor cut-off within reach. The on-screen stop depends on the connection.</p></section>
+<footer><span>Team Apex Warcode &nbsp; / &nbsp; TwinLine AGV</span><a id="simlink" class="textlink" href="/sim" hidden>Guided demo (SIMULATION) ↗</a><a id="lablink" class="textlink" href="/lab" hidden>Advanced lab (SIMULATION) ↗</a></footer></main>
+<script>const icons={"LayoutDashboard":"<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/>","SlidersHorizontal":"<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>","SlidersVertical":"<path d=\"M10 8h4\"/><path d=\"M12 21v-9\"/><path d=\"M12 8V3\"/><path d=\"M17 16h4\"/><path d=\"M19 12V3\"/><path d=\"M19 21v-5\"/><path d=\"M3 14h4\"/><path d=\"M5 10V3\"/><path d=\"M5 21v-7\"/>","History":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/><path d=\"M12 7v5l4 2\"/>","ScrollText":"<path d=\"M15 12h-5\"/><path d=\"M15 8h-5\"/><path d=\"M19 17V5a2 2 0 0 0-2-2H4\"/><path d=\"M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3\"/>","Radio":"<path d=\"M16.247 7.761a6 6 0 0 1 0 8.478\"/><path d=\"M19.075 4.933a10 10 0 0 1 0 14.134\"/><path d=\"M4.925 19.067a10 10 0 0 1 0-14.134\"/><path d=\"M7.753 16.239a6 6 0 0 1 0-8.478\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","Settings":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","Settings2":"<path d=\"M14 17H5\"/><path d=\"M19 7h-9\"/><circle cx=\"17\" cy=\"17\" r=\"3\"/><circle cx=\"7\" cy=\"7\" r=\"3\"/>","CircleHelp":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\"/><path d=\"M12 17h.01\"/>","ChevronDown":"<path d=\"m6 9 6 6 6-6\"/>","ChevronRight":"<path d=\"m9 18 6-6-6-6\"/>","ChevronLeft":"<path d=\"m15 18-6-6 6-6\"/>","OctagonAlert":"<path d=\"M12 16h.01\"/><path d=\"M12 8v4\"/><path d=\"M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z\"/>","OctagonPause":"<path d=\"M10 15V9\"/><path d=\"M14 15V9\"/><path d=\"M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z\"/>","Box":"<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/>","Package":"<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>","PackageCheck":"<path d=\"M12 22V12\"/><path d=\"m16 17 2 2 4-4\"/><path d=\"M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753\"/><path d=\"M3.29 7 12 12l8.71-5\"/><path d=\"m7.5 4.27 8.997 5.148\"/>","Cpu":"<path d=\"M12 20v2\"/><path d=\"M12 2v2\"/><path d=\"M17 20v2\"/><path d=\"M17 2v2\"/><path d=\"M2 12h2\"/><path d=\"M2 17h2\"/><path d=\"M2 7h2\"/><path d=\"M20 12h2\"/><path d=\"M20 17h2\"/><path d=\"M20 7h2\"/><path d=\"M7 20v2\"/><path d=\"M7 2v2\"/><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><rect x=\"8\" y=\"8\" width=\"8\" height=\"8\" rx=\"1\"/>","CircleCheck":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>","Check":"<path d=\"M20 6 9 17l-5-5\"/>","CheckCheck":"<path d=\"M18 6 7 17l-5-5\"/><path d=\"m22 10-7.5 7.5L13 16\"/>","CircleDot":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/>","CirclePause":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"10\" x2=\"10\" y1=\"15\" y2=\"9\"/><line x1=\"14\" x2=\"14\" y1=\"15\" y2=\"9\"/>","Clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>","Clock3":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6h4\"/>","MapPin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>","Navigation":"<polygon points=\"3 11 22 2 13 21 11 13 3 11\"/>","Send":"<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>","Flag":"<path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\"/>","Plus":"<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>","Minus":"<path d=\"M5 12h14\"/>","Pause":"<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>","Play":"<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>","Square":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/>","RotateCcw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>","RefreshCw":"<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>","Timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/>","AlertTriangle":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","TriangleAlert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>","OctagonX":"<path d=\"m15 9-6 6\"/><path d=\"M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z\"/><path d=\"m9 9 6 6\"/>","CircleStop":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><rect x=\"9\" y=\"9\" width=\"6\" height=\"6\" rx=\"1\"/>","ChevronUp":"<path d=\"m18 15-6-6-6 6\"/>","Maximize2":"<path d=\"M15 3h6v6\"/><path d=\"m21 3-7 7\"/><path d=\"m3 21 7-7\"/><path d=\"M9 21H3v-6\"/>","Minimize2":"<path d=\"m14 10 7-7\"/><path d=\"M20 10h-6V4\"/><path d=\"m3 21 7-7\"/><path d=\"M4 14h6v6\"/>","Expand":"<path d=\"m15 15 6 6\"/><path d=\"m15 9 6-6\"/><path d=\"M21 16v5h-5\"/><path d=\"M21 8V3h-5\"/><path d=\"M3 16v5h5\"/><path d=\"m3 21 6-6\"/><path d=\"M3 8V3h5\"/><path d=\"M9 9 3 3\"/>","Shrink":"<path d=\"m15 15 6 6m-6-6v4.8m0-4.8h4.8\"/><path d=\"M9 19.8V15m0 0H4.2M9 15l-6 6\"/><path d=\"M15 4.2V9m0 0h4.8M15 9l6-6\"/><path d=\"M9 4.2V9m0 0H4.2M9 9 3 3\"/>","Layers":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","Layers3":"<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\"/><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\"/><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\"/>","Map":"<path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/>","Route":"<circle cx=\"6\" cy=\"19\" r=\"3\"/><path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\"/><circle cx=\"18\" cy=\"5\" r=\"3\"/>","ScanLine":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><path d=\"M7 12h10\"/>","Radar":"<path d=\"M19.07 4.93A10 10 0 0 0 6.99 3.34\"/><path d=\"M4 6h.01\"/><path d=\"M2.29 9.62A10 10 0 1 0 21.31 8.35\"/><path d=\"M16.24 7.76A6 6 0 1 0 8.23 16.67\"/><path d=\"M12 18h.01\"/><path d=\"M17.99 11.66A6 6 0 0 1 15.77 16.67\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"m13.41 10.59 5.66-5.66\"/>","Gauge":"<path d=\"m12 14 4-4\"/><path d=\"M3.34 19a10 10 0 1 1 17.32 0\"/>","Activity":"<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\"/>","Crosshair":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"22\" x2=\"18\" y1=\"12\" y2=\"12\"/><line x1=\"6\" x2=\"2\" y1=\"12\" y2=\"12\"/><line x1=\"12\" x2=\"12\" y1=\"6\" y2=\"2\"/><line x1=\"12\" x2=\"12\" y1=\"22\" y2=\"18\"/>","Ruler":"<path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z\"/><path d=\"m14.5 12.5 2-2\"/><path d=\"m11.5 9.5 2-2\"/><path d=\"m8.5 6.5 2-2\"/><path d=\"m17.5 15.5 2-2\"/>","Cable":"<path d=\"M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z\"/><path d=\"M17 21v-2\"/><path d=\"M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10\"/><path d=\"M21 21v-2\"/><path d=\"M3 5V3\"/><path d=\"M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z\"/><path d=\"M7 5V3\"/>","Wifi":"<path d=\"M12 20h.01\"/><path d=\"M2 8.82a15 15 0 0 1 20 0\"/><path d=\"M5 12.859a10 10 0 0 1 14 0\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/>","WifiOff":"<path d=\"M12 20h.01\"/><path d=\"M8.5 16.429a5 5 0 0 1 7 0\"/><path d=\"M5 12.859a10 10 0 0 1 5.17-2.69\"/><path d=\"M19 12.859a10 10 0 0 0-2.007-1.523\"/><path d=\"M2 8.82a15 15 0 0 1 4.177-2.643\"/><path d=\"M22 8.82a15 15 0 0 0-11.288-3.764\"/><path d=\"m2 2 20 20\"/>","RadioTower":"<path d=\"M4.9 16.1C1 12.2 1 5.8 4.9 1.9\"/><path d=\"M7.8 4.7a6.14 6.14 0 0 0-.8 7.5\"/><circle cx=\"12\" cy=\"9\" r=\"2\"/><path d=\"M16.2 4.8c2 2 2.26 5.11.8 7.47\"/><path d=\"M19.1 1.9a9.96 9.96 0 0 1 0 14.1\"/><path d=\"M9.5 18h5\"/><path d=\"m8 22 4-11 4 11\"/>","Construction":"<rect x=\"2\" y=\"6\" width=\"20\" height=\"8\" rx=\"1\"/><path d=\"M17 14v7\"/><path d=\"M7 14v7\"/><path d=\"M17 3v3\"/><path d=\"M7 3v3\"/><path d=\"M10 14 2.3 6.3\"/><path d=\"m14 6 7.7 7.7\"/><path d=\"m8 6 8 8\"/>","TrafficCone":"<path d=\"M16.05 10.966a5 2.5 0 0 1-8.1 0\"/><path d=\"m16.923 14.049 4.48 2.04a1 1 0 0 1 .001 1.831l-8.574 3.9a2 2 0 0 1-1.66 0l-8.574-3.91a1 1 0 0 1 0-1.83l4.484-2.04\"/><path d=\"M16.949 14.14a5 2.5 0 1 1-9.9 0L10.063 3.5a2 2 0 0 1 3.874 0z\"/><path d=\"M9.194 6.57a5 2.5 0 0 0 5.61 0\"/>","LocateFixed":"<line x1=\"2\" x2=\"5\" y1=\"12\" y2=\"12\"/><line x1=\"19\" x2=\"22\" y1=\"12\" y2=\"12\"/><line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"5\"/><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","Scan":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/>","Search":"<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>","Download":"<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>","ArrowDownToLine":"<path d=\"M12 17V3\"/><path d=\"m6 11 6 6 6-6\"/><path d=\"M19 21H5\"/>","FileDown":"<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M12 18v-6\"/><path d=\"m9 15 3 3 3-3\"/>","ListFilter":"<path d=\"M2 5h20\"/><path d=\"M6 12h12\"/><path d=\"M9 19h6\"/>","ListRestart":"<path d=\"M21 5H3\"/><path d=\"M7 12H3\"/><path d=\"M7 19H3\"/><path d=\"M12 18a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L11 14\"/><path d=\"M11 10v4h4\"/>","ListPlus":"<path d=\"M16 5H3\"/><path d=\"M11 12H3\"/><path d=\"M16 19H3\"/><path d=\"M18 9v6\"/><path d=\"M21 12h-6\"/>","FlaskConical":"<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\"/><path d=\"M6.453 15h11.094\"/><path d=\"M8.5 2h7\"/>","X":"<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>","Info":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>","Trash2":"<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>","Zap":"<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/>","BatteryFull":"<path d=\"M10 10v4\"/><path d=\"M14 10v4\"/><path d=\"M22 14v-4\"/><path d=\"M6 10v4\"/><rect x=\"2\" y=\"6\" width=\"16\" height=\"12\" rx=\"2\"/>","BatteryCharging":"<path d=\"m11 7-3 5h4l-3 5\"/><path d=\"M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935\"/><path d=\"M22 14v-4\"/><path d=\"M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936\"/>","ChartNoAxesCombined":"<path d=\"M12 16v5\"/><path d=\"M16 14v7\"/><path d=\"M20 10v11\"/><path d=\"m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15\"/><path d=\"M4 18v3\"/><path d=\"M8 14v7\"/>","ChartSpline":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7\"/>","ChartLine":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"m19 9-5 5-4-4-3 3\"/>","ChartColumn":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>","Menu":"<path d=\"M4 5h16\"/><path d=\"M4 12h16\"/><path d=\"M4 19h16\"/>","NotebookText":"<path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/><path d=\"M9.5 8h5\"/><path d=\"M9.5 12H16\"/><path d=\"M9.5 16H14\"/>","CircleAlert":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>","Boxes":"<path d=\"M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z\"/><path d=\"m7 16.5-4.74-2.85\"/><path d=\"m7 16.5 5-3\"/><path d=\"M7 16.5v5.17\"/><path d=\"M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z\"/><path d=\"m17 16.5-5-3\"/><path d=\"m17 16.5 4.74-2.85\"/><path d=\"M17 16.5v5.17\"/><path d=\"M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z\"/><path d=\"M12 8 7.26 5.15\"/><path d=\"m12 8 4.74-2.85\"/><path d=\"M12 13.5V8\"/>","Wrench":"<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>","ClipboardCheck":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"m9 14 2 2 4-4\"/>","CircleDashed":"<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\"/><path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\"/><path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\"/><path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\"/><path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\"/><path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\"/><path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\"/><path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\"/>","Warehouse":"<path d=\"M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11\"/><path d=\"M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z\"/><path d=\"M6 13h12\"/><path d=\"M6 17h12\"/>","Factory":"<path d=\"M12 16h.01\"/><path d=\"M16 16h.01\"/><path d=\"M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z\"/><path d=\"M8 16h.01\"/>","Microscope":"<path d=\"M6 18h8\"/><path d=\"M3 22h18\"/><path d=\"M14 22a7 7 0 1 0 0-14h-1\"/><path d=\"M9 14h2\"/><path d=\"M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z\"/><path d=\"M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3\"/>","ClipboardList":"<rect width=\"8\" height=\"4\" x=\"8\" y=\"2\" rx=\"1\" ry=\"1\"/><path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><path d=\"M12 11h4\"/><path d=\"M12 16h4\"/><path d=\"M8 11h.01\"/><path d=\"M8 16h.01\"/>","ShieldCheck":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>","CalendarDays":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>","Calendar":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/>","Copy":"<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","Bot":"<path d=\"M12 8V4H8\"/><rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\"/><path d=\"M2 14h2\"/><path d=\"M20 14h2\"/><path d=\"M15 13v2\"/><path d=\"M9 13v2\"/>","MousePointer2":"<path d=\"M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z\"/>","Target":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","MoveHorizontal":"<path d=\"m18 8 4 4-4 4\"/><path d=\"M2 12h20\"/><path d=\"m6 8-4 4 4 4\"/>","GripVertical":"<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>","Sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","CloudOff":"<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\"/><path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\"/><path d=\"m2 2 20 20\"/>","Power":"<path d=\"M12 2v10\"/><path d=\"M18.4 6.6a9 9 0 1 1-12.77.04\"/>","CirclePlay":"<path d=\"M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z\"/><circle cx=\"12\" cy=\"12\" r=\"10\"/>","SquarePlus":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M8 12h8\"/><path d=\"M12 8v8\"/>","Cog":"<path d=\"M11 10.27 7 3.34\"/><path d=\"m11 13.73-4 6.93\"/><path d=\"M12 22v-2\"/><path d=\"M12 2v2\"/><path d=\"M14 12h8\"/><path d=\"m17 20.66-1-1.73\"/><path d=\"m17 3.34-1 1.73\"/><path d=\"M2 12h2\"/><path d=\"m20.66 17-1.73-1\"/><path d=\"m20.66 7-1.73 1\"/><path d=\"m3.34 17 1.73-1\"/><path d=\"m3.34 7 1.73 1\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"8\"/>","Unplug":"<path d=\"m19 5 3-3\"/><path d=\"m2 22 3-3\"/><path d=\"M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z\"/><path d=\"M7.5 13.5 10 11\"/><path d=\"M10.5 16.5 13 14\"/><path d=\"m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z\"/>","Bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\"/><path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>","Dot":"<circle cx=\"12.1\" cy=\"12.1\" r=\"1\"/>","Signal":"<path d=\"M2 20h.01\"/><path d=\"M7 20v-4\"/><path d=\"M12 20v-8\"/><path d=\"M17 20V8\"/><path d=\"M22 4v16\"/>","Waves":"<path d=\"M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/><path d=\"M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/><path d=\"M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1\"/>","Laptop":"<path d=\"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z\"/><path d=\"M20.054 15.987H3.946\"/>","PackageOpen":"<path d=\"M12 22v-9\"/><path d=\"M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z\"/><path d=\"M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13\"/><path d=\"M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z\"/>","Waypoints":"<path d=\"m10.586 5.414-5.172 5.172\"/><path d=\"m18.586 13.414-5.172 5.172\"/><path d=\"M6 12h12\"/><circle cx=\"12\" cy=\"20\" r=\"2\"/><circle cx=\"12\" cy=\"4\" r=\"2\"/><circle cx=\"20\" cy=\"12\" r=\"2\"/><circle cx=\"4\" cy=\"12\" r=\"2\"/>","ScanSearch":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\"/><path d=\"M17 3h2a2 2 0 0 1 2 2v2\"/><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\"/><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"m16 16-1.9-1.9\"/>","Forklift":"<path d=\"M12 12H5a2 2 0 0 0-2 2v5\"/><path d=\"M15 19h7\"/><path d=\"M16 19V2\"/><path d=\"M6 12V7a2 2 0 0 1 2-2h2.172a2 2 0 0 1 1.414.586l3.828 3.828A2 2 0 0 1 16 10.828\"/><path d=\"M7 19h4\"/><circle cx=\"13\" cy=\"19\" r=\"2\"/><circle cx=\"5\" cy=\"19\" r=\"2\"/>","ChartNoAxesColumnIncreasing":"<path d=\"M5 21v-6\"/><path d=\"M12 21V9\"/><path d=\"M19 21V3\"/>","Ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>","PanelTop":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18\"/>","Hand":"<path d=\"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2\"/><path d=\"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2\"/><path d=\"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8\"/><path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\"/>","CircleGauge":"<path d=\"M15.6 2.7a10 10 0 1 0 5.7 5.7\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M13.4 10.6 19 5\"/>","Milestone":"<path d=\"M12 13v8\"/><path d=\"M12 3v3\"/><path d=\"M18.172 6a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z\"/>","Magnet":"<path d=\"m12 15 4 4\"/><path d=\"M2.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.029-6.029a1 1 0 1 1 3 3l-6.029 6.029a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.365-6.367A1 1 0 0 0 8.716 4.282z\"/><path d=\"m5 8 4 4\"/>","RadioReceiver":"<path d=\"M5 16v2\"/><path d=\"M19 16v2\"/><rect width=\"20\" height=\"8\" x=\"2\" y=\"8\" rx=\"2\"/><path d=\"M18 12h.01\"/>","PanelRightOpen":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M15 3v18\"/><path d=\"m10 15-3-3 3-3\"/>","HardDrive":"<path d=\"M10 16h.01\"/><path d=\"M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/><path d=\"M21.946 12.013H2.054\"/><path d=\"M6 16h.01\"/>","Loader":"<path d=\"M12 2v4\"/><path d=\"m16.2 7.8 2.9-2.9\"/><path d=\"M18 12h4\"/><path d=\"m16.2 16.2 2.9 2.9\"/><path d=\"M12 18v4\"/><path d=\"m4.9 19.1 2.9-2.9\"/><path d=\"M2 12h4\"/><path d=\"m4.9 4.9 2.9 2.9\"/>"}
+;
+// Schematic of the three-station route. Badges mark the last station only.
+function drawFloor(){
+const palette={
+ steel:['#9daabe','#68768d','#d3dce9'],metal:['#c3cedd','#909eb3','#edf2f8'],dark:['#424e66','#2c384d','#73839e'],purple:['#876afb','#5a3bd3','#b6a6ff'],tan:['#e8b478','#c88e55','#ffe0ae'],gold:['#f6a233','#cc7711','#ffcf63'],white:['#e3e8f3','#b7bfd6','#ffffff'],mint:['#29bc91','#218975','#69e7c7']};
+function block(x,y,w,h,d,c){
+let [front,side,top]=palette[c];
+return `<g transform="translate(${x} ${y})"><rect width="${w}" height="${h}" fill="${front}"/><path d="M${w} 0l${d} ${-d*.74}v${h}l${-d} ${d*.74}z" fill="${side}"/><path d="M0 0l${d} ${-d*.74}h${w}l${-d} ${d*.74}z" fill="${top}"/></g>`}
+function carton(x,y,w,h,d){
+return block(x,y,w,h,d,'tan')+`<path d="M${x+w/2} ${y+h*.45}v${-h*.45}l${d} ${-d*.74}" fill="none" stroke="#fff0c7" stroke-width="3"/><rect x="${x+2}" y="${y+h-5}" width="${w*.3}" height="3" fill="#fff3dd"/>`}
+function shelves(){
+let g=block(-60,-64,110,65,14,'dark');
+for(let i=0;i<2;i++){
+ let y=-2-31*i;g+=block(-60,y-4,111,5,15,'steel')
+ for(let j=0;j<4;j++){let h=[18,16,20,16,17,21,15,19][i*4+j];g+=carton(-54+j*26,y-4-h,21,h,8)}
+}
+for(let x of [-61,-9,49])g+=block(x,-65,4,68,3,'steel');
+return g+block(-62,-67,116,5,15,'metal')+block(-47,-66,25,3,0,'purple')+block(6,-66,25,3,0,'purple')}
+function bench(){
+let g=block(-55,-28,101,28,19,'steel')+block(-52,-25,33,23,1,'metal')+block(-14,-25,26,23,1,'metal')+block(16,-25,27,23,1,'metal');
+for(let x of [-41,-6,24])g+=block(x,-22,10,3,0,'dark');
+g+=block(-60,-34,110,6,20,'dark')+block(-43,-44,18,5,8,'steel')+block(-39,-55,6,12,3,'dark')+block(-54,-68,34,20,3,'dark')+block(-51,-66,28,15,0,'purple')+block(-49,-64,11,2,0,'white')+block(-49,-60,18,1,0,'metal')+block(19,-46,25,8,8,'steel')+block(22,-51,19,5,7,'gold')
+return g+`<g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M34-55L47-83 16-92 2-71" stroke="#865127" stroke-width="14"/><path d="M34-57L47-85 16-94 2-73" stroke="#ffb533" stroke-width="11"/><path d="M-4-61v-6h12v6" stroke="#404760" stroke-width="4"/><path d="M47-85h0M16-94h0M34-55h0M2-72h0" stroke="#414963" stroke-width="8"/></g>`}
+function inspector(){
+return block(-52,-27,92,28,18,'steel')+block(-48,-23,25,21,0,'dark')+block(-19,-23,55,21,0,'metal')+block(-55,-32,100,6,19,'dark')+block(-41,-42,21,6,8,'metal')+block(-36,-58,6,16,3,'steel')+block(-53,-68,38,25,4,'dark')+block(-50,-65,32,19,0,'mint')+`<path d="M-40-56l5 5 8-10" stroke="white" stroke-width="3" fill="none"/>`+block(0,-63,5,25,6,'metal')+carton(8,-54,18,18,9)+block(31,-63,5,28,6,'metal')+block(-1,-68,39,7,9,'purple')+block(40,-72,4,27,3,'dark')+block(38,-77,8,9,3,'mint')}
+function station(x,y,art,num,name,w){
+return `<g transform="translate(${x} ${y})"><g transform="translate(0 -26)" filter="url(#shadow)">${art}</g><circle r="13" fill="white" stroke="#cbd0de" stroke-width="2"/><circle id="node${num}" r="8" fill="#8c96ac"/><g filter="url(#shadow)" transform="translate(${-w/2} 23)"><rect width="${w}" height="34" rx="9" fill="white" stroke="#e1e3ec"/><rect id="tag${num}" x="6" y="5" width="24" height="24" rx="6" fill="#646c80"/><text x="18" y="22" font-size="14" text-anchor="middle" font-weight="700" fill="white">${num}</text><text x="38" y="22.5" font-size="16" font-weight="650" fill="#272c42">${name}</text></g></g>`}
+let track="M150 139H701A62 62 0 0 1 763 201V245A62 62 0 0 1 701 307H139A62 62 0 0 1 77 245V201A62 62 0 0 1 139 139Z";
+let rack=(x,y)=>`<g transform="translate(${x} ${y})" opacity=".62">${block(-30,-8,55,8,10,'steel')+block(-29,-25,25,17,9,'metal')+block(0,-25,23,17,9,'metal')+block(-27,-39,22,14,8,'metal')}</g>`;
+let hazard='';for(let i=0;i<8;i++)hazard+=`<path d="M${i*12} 0l6-7" stroke="#c0c8d8" stroke-width="5"/>`;
+document.getElementById('floor').innerHTML=`<svg id="scene" viewBox="0 0 840 394" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Parts store, Assembly and Inspection on a clockwise guided loop">
+<defs><filter id="shadow" x="-35%" y="-50%" width="185%" height="220%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#28365c" flood-opacity=".16"/></filter>
+<pattern id="dots" x="0" y="0" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1" fill="#ccd1e1"/></pattern>
+<linearGradient id="shell" x2="0%" y2="100%"><stop stop-color="#2fb99e"/><stop offset="1" stop-color="#006b65"/></linearGradient></defs>
+<rect x="-500" y="-400" width="1840" height="1220" fill="url(#dots)"/>
+<g fill="#e9ecf5" stroke="#d6dbe8" stroke-width="1" fill-opacity=".72"><rect x="57" y="18" width="185" height="106" rx="12"/><rect x="597" y="18" width="185" height="106" rx="12"/><rect x="325" y="190" width="190" height="100" rx="12"/></g>
+<g transform="translate(102 119)">${hazard}</g><g transform="translate(643 119)">${hazard}</g><g transform="translate(373 284)">${hazard}</g>
+<path d="${track}" fill="none" stroke="#e3e6f0" stroke-width="20"/><path id="rail" d="${track}" fill="none" stroke="#b3bccf" stroke-width="9"/>
+<path id="active" d="${track}" fill="none" stroke="#008672" stroke-width="10" stroke-linecap="round"/><mask id="lane"><path id="windowPath" d="${track}" fill="none" stroke="white" stroke-width="12"/></mask>
+<g id="arrows"></g><path id="flow" d="${track}" mask="url(#lane)" fill="none" stroke="#fafbff" stroke-width="4" stroke-linecap="round" stroke-dasharray="12 30" style="display:none"/>
+${station(150,139,shelves(),1,'Parts store',138)}${station(690,139,bench(),2,'Assembly',128)}${station(420,307,inspector(),3,'Inspection',134)}
+${rack(221,266)}${rack(618,266)}
+<g id="vehicle"><circle r="48" fill="#009a81" fill-opacity=".07" stroke="#009980" stroke-opacity=".23"/><circle r="37" fill="#009a81" fill-opacity=".12"/><g id="chassis" filter="url(#shadow)">
+<rect x="-25" y="-24" width="48" height="48" rx="9" fill="#30314d"/><rect x="-32" y="-19" width="64" height="38" rx="10" fill="url(#shell)" stroke="#fff" stroke-width="2.5"/>
+<rect x="-21" y="-14" width="32" height="28" rx="5" fill="#372680"/><rect x="-18" y="-11" width="26" height="22" rx="4" fill="#fefeff"/><path d="M-12-6h14m-14 6h14m-14 6h14" stroke="#cbd1e4" stroke-width="2"/>
+<path d="M18-7l6 7-6 7" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-29" y="-8" width="3" height="16" rx="1.5" fill="#65f2ca"/></g>
+<g id="callout"><path d="M-34-71h68q6 0 6 6v17q0 6-6 6H6L0-36-6-42H-34q-6 0-6-6v-17q0-6 6-6" fill="#302455"/><text fill="white" text-anchor="middle" y="-51.5" font-size="14" font-weight="650">AGV-01</text></g></g>
+</svg>`;
+const rail=document.getElementById('rail'),length=rail.getTotalLength();
+let marks=[0,540,551+62*Math.PI+44+281];
+function pose(d){
+ d=(d+length)%length;let pt=rail.getPointAtLength(d),next=rail.getPointAtLength((d+0.3)%length);
+ return [pt.x,pt.y,Math.atan2(next.y-pt.y,next.x-pt.x)*180/Math.PI]}
+let ar='';for(let d=67;d<length;d+=98){let [x,y,a]=pose(d);if(marks.every(v=>Math.abs(d-v)>31))ar+=`<path transform="translate(${x},${y}) rotate(${a})" d="M-2-3l4 3-4 3" stroke="white" opacity=".96" fill="none" stroke-width="2.2" stroke-linecap="round"/>`;}
+document.getElementById('arrows').innerHTML=ar;
+return {marks,length,pose}
+}
+
+;
+'use strict';
+// USB serial transport for the TwinLine Nano. One complete short write per message.
+const USB_IDS=[{vendorId:0x1a86,productId:0x7523},{vendorId:0x1a86,productId:0x5523},{vendorId:0x0403,productId:0x6001}];
+const enc=new TextEncoder();
+function parser(receive,ack=()=>{}){
+ let pending='',dec=new TextDecoder();
+ return bytes=>{
+  pending+=dec.decode(bytes,{stream:true});
+  let lines=pending.split('\n');pending=lines.pop();
+  if(pending.length>180)pending='';
+  for(let line of lines){
+   const reply=/^TL1,ACK,([1-9]\d{0,4}),([01])$/.exec(line.trim());
+   if(reply){ack(+reply[1],reply[2]==='1');continue}
+   const parts=line.trim().split(',');
+   if(parts.shift()!=='TL1'||parts.length!==22||!parts.every(n=>/^-?\d{1,4}$/.test(n)))continue;
+   let v=parts.map(Number);
+   if(v.some((n,i)=>n<(i===9?-35:0)||n>([6,3,3,9,1,1,300,85,85,35,25,3,15,1][i]??100)))continue;
+   receive(v);
+  }
+ }
+}
+async function serialPort(){
+ const port=await navigator.serial.requestPort();
+ await port.open({baudRate:115200});
+ const reader=port.readable.getReader(),writer=port.writable.getWriter();
+ return {name:'Web Serial',async read(){let r=await reader.read();if(r.done)throw Error('Cable disconnected');return r.value},
+ write:bytes=>writer.write(bytes),async close(){try{await reader.cancel()}catch{}reader.releaseLock();writer.releaseLock();await port.close()}}
+}
+async function usbPort(){
+ const dev=await navigator.usb.requestDevice({filters:USB_IDS});
+ const ftdi=dev.vendorId===0x0403;
+ await dev.open();
+ try{
+ if(!dev.configuration)await dev.selectConfiguration(dev.configurations[0].configurationValue);
+ const intf=dev.configuration.interfaces.find(i=>['in','out'].every(dir=>i.alternate.endpoints.some(e=>e.direction===dir&&e.type==='bulk')));
+ if(!intf)throw Error('No serial interface');
+ const ep=dir=>intf.alternate.endpoints.find(e=>e.direction===dir&&e.type==='bulk');
+ const input=ep('in'),out=ep('out');
+ await dev.claimInterface(intf.interfaceNumber);
+ const ctrl=async(request,value,index=0)=>{
+  let r=await dev.controlTransferOut({requestType:'vendor',recipient:'device',request,value,index},new Uint8Array());
+  if(r.status!=='ok')throw Error('USB configuration failed');
+ };
+ if(ftdi){
+  await ctrl(0,0);await ctrl(3,26);await ctrl(4,8);await ctrl(2,0);await ctrl(1,0x303);
+ }else{
+  const version=await dev.controlTransferIn({requestType:'vendor',recipient:'device',request:0x5f,value:0,index:0},2);
+  if(version.status!=='ok'||!version.data?.byteLength)throw Error('Unknown CH34x version');
+  const revision=version.data.getUint8(0);
+  await ctrl(0xa1,0);await ctrl(0x9a,0x1312,revision>0x27?0xcc83:0xcc03);
+  if(revision>=0x30)await ctrl(0x9a,0x2518,0xc3);
+  await ctrl(0xa4,0xff9f);
+ }
+ return {name:ftdi?'FT232R':'CH34x',
+ async read(){const r=await dev.transferIn(input.endpointNumber,input.packetSize);if(r.status!=='ok')throw Error('USB read failed');
+ let v=r.data;return new Uint8Array(v.buffer,v.byteOffset,v.byteLength).subarray(ftdi?2:0)},
+ async write(bytes){const r=await dev.transferOut(out.endpointNumber,bytes);if(r.status!=='ok'||r.bytesWritten!==bytes.length)throw Error('USB write failed')},
+ close:()=>dev.close()};
+ }catch(e){await dev.close().catch(()=>{});throw e}
+}
+
+
+;
+// Hardware protocol uses newline-delimited TL1 messages on the ESP's own AP.
+async function espPort(){
+ if(location.hostname!=='192.168.4.1')throw Error('Join the TwinLine-AGV-AP network first.');
+ const res=await fetch('/session',{cache:'no-store',signal:AbortSignal.timeout(2500)});
+ if(!res.ok)throw Error('Board busy or unavailable.');
+ const key=await res.text();
+ if(!/^[0-9a-f]{32}$/.test(key))throw Error('Incompatible firmware.');
+ const ws=new WebSocket('ws://192.168.4.1:81/');
+ let read=null,queue=[],closed=false,ready=false;
+ function close(){
+  closed=true;queue=[];ws.close();
+  if(read){read.reject(Error('ESP disconnected'));read=null}
+ }
+ await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{close();reject(Error('Board handshake timed out.'))},3000);
+  ws.onopen=()=>ws.send(key);
+  ws.onclose=ws.onerror=()=>{clearTimeout(timer);if(!closed)close();reject(Error('ESP link lost.'))};
+  ws.onmessage=({data})=>{
+   if(closed)return;
+   if(!ready){
+    if(data==='READY'){ready=true;clearTimeout(timer);resolve()}
+    return;
+   }
+   if(typeof data!=='string'||!data.startsWith('TL1,')||data.length>150||!data.endsWith('\n'))return;
+   const v=enc.encode(data);
+   if(read){read.resolve(v);read=null}else if(queue.length<4)queue.push(v);else close()
+  };
+ });
+ const timer=setInterval(()=>{if(closed||ws.readyState!==1)clearInterval(timer);else ws.send('WAIT')},180);
+ return {name:'ESP8266 Wi-Fi',read(){
+  if(closed)return Promise.reject(Error('ESP unavailable'));
+  if(queue.length)return Promise.resolve(queue.shift());
+  return new Promise((resolve,reject)=>{read={resolve,reject}})
+ },async write(bytes){
+  if(closed||ws.readyState!==1||ws.bufferedAmount>128)throw Error('ESP link delayed');
+  ws.send(new TextDecoder().decode(bytes).trim());
+ },async close(){clearInterval(timer);close()}};
+}
+
+;
+const config=/*SERVER_CONFIG*/null;
+function phoneApp(){
+const el=id=>document.getElementById(id), txt=(id,v)=>el(id).textContent=v;
+const esp=config?.role==='esp';
+const remote=config?.role==='remote',canShare=config?.sharing&&!remote;
+const names=['Unknown','Parts store','Assembly','Inspection'],states=['Idle','Moving','Paused','Arrived','Stop locked','Calibrating','Fault'];
+const causes=['','Controller heartbeat lost','Obstacle nearby','Line lost','No range echo','Unexpected marker','Station timeout','Calibration failed','Stop requested','Enable link open'];
+const gate=['maincmd','mstop','calibrate','sethome','sendpid','share'];
+const randomTab=Array.from(crypto.getRandomValues(new Uint32Array(3))).join('-');
+let port=null,token='',frame=null,lastAt=0,joined=false,paired=false,remoteDrives=false,streaming=false,writing=false,inflight=false,connection=0,cmd='',events=[],first=true,started=0,timeout=false,waiting=false,requestAt=0,session=0;
+let lock=null,lastSample=-1,sample=0;
+el('mobile').hidden=false;document.body.classList.add('real');
+document.title='TwinLine · '+(remote?'Remote dashboard':'Robot control');
+document.querySelector('.brand').href=location.pathname;
+document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin','<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+(icons[b.dataset.icon]||'')+'</svg>'));
+el('helpbtn').onclick=()=>{el('helpbox').hidden=!el('helpbox').hidden};
+function demoLinks(hide){for(let id of ['simlink','lablink'])el(id).hidden=hide||!config?.hasSim}
+demoLinks(false);
+const map=drawFloor();
+el('vehicle').style.visibility='hidden';el('callout').style.display='none';el('active').style.display='none';
+el('mir').innerHTML=Array.from({length:8},(_,i)=>'<div class="ir"><div class="shaft"><div id="ch'+i+'"></div></div><span id="pct'+i+'">—</span><small>A'+i+'</small></div>').join('');
+let seq=0,pendingAck=null,ackLabel='';
+function ackMessage(label){
+ ackLabel=label;txt('ack',label||'No command sent')
+}
+function confirmAck(n,accepted){
+ if(!pendingAck||n!==pendingAck.n)return;
+ const ms=Math.round(performance.now()-pendingAck.at);
+ const msg='#'+n+' '+pendingAck.action+(accepted?' accepted':' rejected')+' · '+ms+' ms round trip';
+ pendingAck=null;ackMessage(msg);event(msg);
+}
+const usbHint=el('hint').textContent;
+let goToESP=false;
+function choose(wifi){
+ if(port||waiting||remote)return;
+ goToESP=wifi&&!esp;
+ el('usbtab').setAttribute('aria-pressed',String(!wifi));el('esptab').setAttribute('aria-pressed',String(wifi));
+ el('usb').disabled=!wifi&&(!navigator.usb||!window.isSecureContext);
+ el('serial').hidden=wifi||!navigator.serial||!window.isSecureContext;
+ txt('error','');
+ txt('ctitle',wifi?'ESP8266 access point':'Connect the Nano');
+ txt('hint',wifi?(esp?'Switch off motor power. Check the Nano serial wiring and connect to read live data.':'After installing the ESP firmware, join TwinLine-AGV-AP in Wi-Fi settings. Open the board at 192.168.4.1. Only use one controller at a time.'):usbHint);
+ txt('usb',wifi?(esp?'Connect ESP8266':'Open ESP dashboard ↗'):'Connect USB OTG');
+ if(el('usb').disabled&&el('serial').hidden)txt('error','USB access unavailable. Run the local phone server and open http://127.0.0.1:8765 in Chrome.');
+}
+el('usbtab').onclick=()=>choose(false);el('esptab').onclick=()=>choose(true);
+el('chooser').hidden=remote||esp;
+el('usbButtons').hidden=remote;el('pairbox').hidden=!remote;
+for(let id of ['configure','tunephone'])el(id).hidden=remote;
+el('sharing').hidden=remote||esp;
+if(remote){
+ txt('mtitle','Remote control');txt('ctitle','Pair with the mounted phone');txt('mhelp','Phone hotspot · Arduino Nano');
+ txt('hint','Enable pairing on the connected phone. Enter its one-time code here.');
+}else{
+ choose(esp);
+ txt('remotehint',canShare?'Only pair on a private hotspot. The second browser can request motion.':'To pair a second device, run TwinLine_Team.py --share in Termux and open the local address in Chrome.');
+ el('share').hidden=!canShare;
+}
+function idleDisplay(){
+ el('mobile').dataset.motion='idle';
+ for(const id of ['vehicle','active','flow'])el(id).style.display='none';
+ txt('routeInfo','No current station data. Check the robot before dispatch.');
+ txt('routeState','No signal');
+ for(let i=0;i<8;i++){el('ch'+i).style.height='0%';txt('pct'+i,'—')}
+ for(let id of ['lpwm','rpwm','front','arm'])txt(id,'—');
+ for(let id of ['lbar','rbar'])el(id).style.width='0%';
+ el('nums').innerHTML='';txt('activepid','Waiting for Nano data.');
+ for(let id of ['mp','mi','md']){el(id).value='';el(id).disabled=true}
+ el('destination').disabled=true;first=true;
+}
+const safeNow=()=>frame&&performance.now()-lastAt<600&&!document.hidden;
+function event(msg){
+ if(!frame)return;
+ el('download').disabled=false;
+ const v=frame;events.unshift([new Date().toISOString(),msg,names[v[1]],names[v[2]],states[v[0]],causes[v[3]],v[6],v[7],v[8],v[9]/10,...v.slice(10,13)]);
+ el('mlog').innerHTML=events.slice(0,8).map(e=>'<div class="row"><span>'+e[1]+'</span><small>'+e[0].slice(11,19)+' UTC</small></div>').join('');
+}
+function noLink(reason){
+ idleDisplay();pendingAck=null;ackMessage("No active connection");
+ armedRequest='';txt('confirmmsg','');
+ txt('mlabel','Offline');el('mlabel').className='pill warn';txt('error',reason);
+ for(let i of gate)el(i).disabled=true;
+ if(!frame){txt('mstate','Offline');txt('routeState','No signal');txt('mnote','No fresh robot readings. Reconnect with motor power off.')}if(frame){txt('mstate','No signal');txt('mnote','Telemetry is stale. Use the physical cut-off. Reconnect with motor power off.');txt('mclock','No data');el('mstate').className='pill error'}
+}
+function paint(v){
+ if(v.length!==22||!v.every(Number.isInteger))return;
+ const old=frame;sample++;frame=v;lastAt=performance.now();timeout=false;
+ const [m,s,t,r,a,c,cm,l,rgt,e,kp,ki,kd,heartbeat]=v;
+ if(!heartbeat&&old?.[13])armedRequest='';
+ if(m!==1&&old?.[0]===1)remoteDrives=false;
+ if(!old||old.slice(0,6).join()!=v.slice(0,6).join()||old.slice(10,13).join()!=v.slice(10,13).join()){
+  armedRequest='';
+  event(states[m]+' · '+names[s]+(r?' · '+causes[r]:'')+(old?.[0]===3&&m===0?' · handover confirmed':''));
+  txt('confirmmsg','');
+ }
+ el('destination').disabled=!heartbeat;el('pairbox').hidden=true;
+ txt('mlabel',heartbeat?'Connected':'Waiting');el('mlabel').className=heartbeat?'pill':'pill warn';
+ txt('ctitle',remote?'Paired dashboard':(port?.name||'USB')+' · Nano');
+ txt('hint',remote?'Keep both pages visible. The mounted phone retains stop control.':'Keep Chrome in the foreground. The Nano stops if the check-in signal expires.');
+ txt('mstate',states[m]);el('mstate').className='pill'+(r?' error':!a?' warn':'');
+ let ready=a&&s&&c&&heartbeat&&cm>=25&&Math.max(...v.slice(14))>=42;
+ if(!ready){armedRequest='';txt('confirmmsg','')}
+ let help=r?causes[r]+'. ':'';
+ if(m===4)help+='Open D12 before resetting. Motion stays stopped.';
+ else if(m===5)help='Sweep each channel across the tape and floor for seven seconds.';
+ else if(m===6)help+='Fix the cause before clearing. A separate resume is required.';
+ else if(m===3)help='Confirm payload handover at '+names[s]+'.';
+ else if(m===1)help='Travelling to '+names[t]+'. The map pins the last confirmed station.';
+ else if(!c)help+='With motor power off and D12 open, calibrate all channels.';
+ else if(!s)help+='Position on a station bar and set the starting station.';
+ else if(!a)help+='Disarmed. Verify the route and close D12 to enable.';
+ else if(!ready)help+='Check the line, front clearance, range echo and controller link.';
+ else help+='Last station: '+names[s]+(t?'. Destination: '+names[t]:'')+'.';
+ txt('mnote',help);
+ const action=['Dispatch','Pause','Resume','Confirm handover','Reset stop','Calibrating','Clear fault'][m];
+ txt('maincmd',action);
+ if(s===Number(el('destination').value)&&m===0)el('destination').value=s%3+1;
+ el('destination').hidden=m!==0;el('destination').previousElementSibling.hidden=m!==0;
+ el('maincmd').disabled=(!heartbeat||m===5||m===4&&(a||remote)||m===6&&remote||((m===0||m===2)&&!ready));
+ el('mstop').disabled=m===4;el('share').disabled=m===1&&!joined;
+ for(let id of ['sethome','calibrate','sendpid','mp','mi','md','home'])el(id).disabled=!!a||m!==0||!heartbeat;
+ txt('activepid','Nano gains · Kp '+kp+' / Ki '+ki+' / Kd '+kd+'. Edit only while idle with D12 open.');
+ if(first){[kp,ki,kd].forEach((n,i)=>el(['mp','mi','md'][i]).value=n);first=false}
+ txt('mclock',esp?'ESP8266 · UART':remote?'Phone relay':'USB · 115200 baud');
+ for(let i=0;i<8;i++){el('ch'+i).style.height=v[14+i]+'%';el('ch'+i).style.background=v[14+i]>45?'#008372':'#94d5c2';txt('pct'+i,v[14+i]+'%')}
+ el('nums').innerHTML=[['Line offset',(e/10).toFixed(1)+' sensor spacings'],['Calibration',c?'Valid':'Required']].map(([k,z])=>'<div class="row"><span>'+k+'</span><b>'+z+'</b></div>').join('');
+ txt('lpwm',l);txt('rpwm',rgt);txt('arm',a?'Enabled':'Disarmed');txt('front',cm?cm+' cm':'No echo');
+ el('lbar').style.width=l*100/255+'%';el('rbar').style.width=rgt*100/255+'%';
+ const moving=!!(m===1&&heartbeat&&a&&s&&t&&(l||rgt));
+ el('mobile').dataset.motion=moving?'drive':'idle';
+ txt('routeState',s?names[s]+(t&&s!==t?' → '+names[t]:''):'Station unknown');
+ txt('routeInfo',s?'Last marker: '+names[s]+(moving?'. Arrows show direction only.':'. Verify the physical position.'):'Set a starting station on the robot.');
+ el('vehicle').style.visibility=s?'visible':'hidden';el('vehicle').style.display=s?'':'none';
+ el('active').style.display=s&&t&&s!==t?'':'none';el('flow').style.display=moving?'':'none';
+ if(s){
+  const start=map.marks[s-1], [x,y,angle]=map.pose(start);
+  el('vehicle').setAttribute('transform','translate('+x+' '+y+') rotate('+angle+')');
+  if(t&&s!==t){
+   let d=(map.marks[t-1]-start+map.length)%map.length;
+   for(let id of ['active','windowPath']){
+    el(id).setAttribute('stroke-dasharray',d+' '+(map.length-d));el(id).setAttribute('stroke-dashoffset',-start)
+   }
+  }
+ }
+}
+async function api(path,data){
+ const res=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(700),cache:'no-store'});
+ if(!res.ok)throw Error('Pairing unavailable. Check the code and keep the phone connected.');
+ return res.json();
+}
+async function send(s,origin=false){
+ if(remote){if(!safeNow()||!token)return;if(s==='STOP'||(cmd!=='STOP'&&cmd!=='PAUSE'))cmd=s;requestAt=performance.now();return}
+ if(port&&['GO 1','GO 2','GO 3','RESUME'].includes(s)&&(pendingAck||performance.now()-lastAt>=310)){txt('confirmmsg','Wait for fresh readings and a Nano reply.');return}
+ if(!port||(!safeNow()&&!['STOP','PAUSE'].includes(s)))return;
+ if(['RESUME','GO 1','GO 2','GO 3'].includes(s))remoteDrives=origin;
+ if(['PAUSE','STOP','HANDOVER'].includes(s))remoteDrives=false;
+ if(s==='STOP'||cmd!=='STOP'&&s!=='H'&&cmd!=='PAUSE')cmd=s;
+ if(writing)return;
+ writing=true;let p=port;
+ try{let next=cmd||s;do{
+ cmd='';
+ if(next==='H')await p.write(enc.encode('TL1 H\n'));
+ else{
+  seq=seq%65535+1;pendingAck={n:seq,at:performance.now(),action:next};ackMessage('#'+seq+' '+next+' · awaiting Nano');
+  await p.write(enc.encode('TL1 #'+seq+' '+next+'\n'));
+ }
+ next=cmd;
+ }while(next&&p===port)}
+ catch{if(p===port)disconnect('Command failed. Check the controller link.')}
+ finally{writing=false}
+}
+async function revoke(){
+ if(remoteDrives)send('PAUSE');
+ remoteDrives=joined=paired=false;session++;txt('code','');txt('share','Enable pairing');
+ if(canShare){txt('remotehint','Pairing off. Only enable on a trusted private hotspot.');try{await api('revoke',{secret:config.secret})}catch{}}
+}
+function disconnect(reason='Controller disconnected.'){
+ const prev=port;port=null;connection++;cmd='';if(joined)revoke();
+ if(prev)prev.close().catch(()=>{});
+ lock?.release().catch(()=>{});lock=null;
+ el('usb').hidden=false;el('serial').hidden=!navigator.serial;el('leave').hidden=true;
+ demoLinks(false);el('chooser').hidden=esp;choose(esp);noLink(reason);frame=null;
+}
+async function open(which){
+ if(port||waiting)return;waiting=true;txt('error','');
+ let id=0;
+ try{
+ const device=await (esp?espPort():which==='usb'?usbPort():serialPort());
+ demoLinks(true);id=++connection;port=device;started=performance.now();lastAt=0;first=true;waiting=false;
+ el('leave').hidden=false;el('usb').hidden=el('serial').hidden=el('chooser').hidden=true;
+ txt('mlabel','Checking');txt('mstate','Waiting for Nano');el('mstate').className='pill warn';txt('routeState','Waiting for Nano');txt('hint','Waiting for the TwinLineNano sketch to report sensor data…');
+ navigator.wakeLock?.request('screen').then(w=>{if(id===connection)lock=w;else w.release()}).catch(()=>{});
+ ackMessage('');const feed=parser(v=>{if(id===connection)paint(v)},(n,ok)=>{if(id===connection)confirmAck(n,ok)});
+ while(id===connection)feed(await device.read());
+ }catch(e){if(!id&&waiting){waiting=false;if(esp)txt('error','ESP connection failed. '+e.message);else txt('error','Cannot open the adapter. '+e.message+' Try Chrome, a data cable and a supported Nano USB chip.')}else if(port&&id===connection)disconnect('Controller disconnected. Use the physical motor cut-off.')}
+}
+el('usb').onclick=()=>{if(goToESP){location.href='http://192.168.4.1/';return}return open('usb')};el('serial').onclick=()=>open('serial');
+el('leave').onclick=()=>{send('STOP');disconnect()};
+el('mstop').onclick=()=>send('STOP');
+let armedRequest='',armedUntil=0;
+el('destination').onchange=()=>{armedRequest='';txt('confirmmsg','')};
+el('maincmd').onclick=()=>{
+ if(!safeNow())return;
+ const s=['GO '+el('destination').value,'PAUSE','RESUME','HANDOVER','RESET','','CLEAR'][frame[0]];
+ if(!s)return;
+ if(s.startsWith('GO')||s==='RESUME'){
+  const target=s==='RESUME'?frame[2]:Number(el('destination').value);
+  const request=s+'-'+target+'-'+session+'-'+connection;
+  if(armedRequest!==request||performance.now()>armedUntil){
+   armedRequest=request;armedUntil=performance.now()+5000;
+   txt('confirmmsg','Check the lane and physical cut-off. Tap again within 5 seconds to move toward '+names[target]+'.');
+   setTimeout(()=>{if(armedRequest===request&&performance.now()>=armedUntil){armedRequest='';txt('confirmmsg','Confirmation expired. No movement requested.')}},5100);
+   return;
+  }
+  armedRequest='';
+ }
+ txt('confirmmsg','Request sent. Verify the state reported by the Nano.');send(s)
+};
+el('calibrate').onclick=()=>send('CAL');el('sethome').onclick=()=>send('HOME '+el('home').value);
+el('sendpid').onclick=()=>{let fields=['mp','mi','md'].map(el);if(fields.every(f=>f.value!==''&&f.reportValidity()))send('PID '+fields.map(k=>Number(k.value)).join(' '))};
+el('download').onclick=()=>{
+ const csv=[['utc','event','last_station','destination','state','reason','range_cm','left_pwm','right_pwm','offset','kp','ki','kd'],...events].map(r=>r.join(',')).join('\r\n');
+ let a=document.createElement('a');a.download='TwinLine-events.csv';a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+el('share').onclick=async()=>{
+ if(joined)return revoke();if(!safeNow())return;
+ try{let body=await api('share',{secret:config.secret,tab:randomTab});session++;joined=true;txt('code',body.code);txt('remotehint','Enter this single-use code on the other device within 3 minutes.');txt('share','Revoke access')}catch(e){txt('error',e.message)}
+};
+el('pair').onclick=async()=>{
+ try{let data=await api('pair',{code:el('pin').value.trim().toLowerCase()});token=data.token;lastSample=-1;first=true;txt('error','');el('pin').value='';lastAt=performance.now();session++}
+ catch(e){txt('error',e.message)}
+};
+async function sync(){
+ if(inflight||document.hidden)return;
+ let sid=session;inflight=true;
+ try{
+ if(remote&&token){
+  let next=performance.now()-requestAt<450?cmd:'';cmd='';
+  const b=await api('peer',{token,cmd:next});
+  if(b.frame&&sid===session&&b.sample!==lastSample){lastSample=b.sample;paint(b.frame);ackMessage(b.ack);}
+ }else if(joined&&safeNow()){
+  const sentAt=performance.now();const b=await api('host',{secret:config.secret,tab:randomTab,frame,sample,ack:ackLabel});
+  if(sid!==session)return;
+  if(b.expired){await revoke();return}
+  if(b.paired&&!paired){paired=true;txt('code','');txt('remotehint','Remote paired. Use Revoke access to disconnect it.')}
+  if(!b.active&&remoteDrives)send('PAUSE');
+  if(b.active&&b.cmd&&safeNow()&&(b.cmd==='STOP'||b.cmd==='PAUSE'||performance.now()-sentAt<300))send(b.cmd,true);
+ }
+ }catch(e){
+ if(sid!==session)return;
+ if(remote){token='';cmd='';el('pairbox').hidden=false;noLink('Remote link lost. Revoke access on the phone, then pair again.')}
+ else if(joined)await revoke();
+ }finally{inflight=false}
+}
+setInterval(()=>{
+ const now=performance.now();
+ if(pendingAck&&now-pendingAck.at>900){ackMessage('#'+pendingAck.n+' unconfirmed. Check robot state.');pendingAck=null}
+ if(port){
+  if(document.hidden||(!frame&&now-started>6500)||(frame&&now-lastAt>600)){
+    disconnect('No fresh Nano data. Check the TwinLineNano sketch, cable and foreground tab.');return
+  }
+  if(frame&&now-lastAt<310&&safeNow())send('H')
+ }
+ if(remote&&token&&now-lastAt>600){token='';cmd='';session++;el('pairbox').hidden=false;noLink('Remote connection timed out. Pair again.')}
+ if(joined||token)sync()
+},130);
+function halt(){if(port){send('STOP');disconnect('Phone page left the foreground. Reconnect with motor power off.')}if(remote&&token){token='';session++;cmd='';el('pairbox').hidden=false;noLink('Remote paused. Pair again.')}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()});
+window.addEventListener('pagehide',halt);
+}
+
+phoneApp();</script><!--
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+--
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--></body></html>

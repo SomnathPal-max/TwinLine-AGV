@@ -1,0 +1,22 @@
+body.real nav,body.real .tools,body.real main>.heading,body.real main>section:not(#mobile),body.real footer .bare{display:none!important}
+body.real .bar:after{content:"Mobile edition";color:var(--purple);font-size:.86rem;font-weight:600;background:#f1efff;border-radius:24px;padding:7px 12px}
+body.real .bar{padding-block:16px}body.real main{max-width:1150px}
+#mobile .actions{flex-wrap:wrap}#mobile .pad h2{margin:0}
+#mobile .pad{padding:21px}#connect{margin-bottom:20px}#connect p{margin:10px 0 12px}#mobile #error{margin:8px 0 0;color:#b12641}#error:empty,#confirmmsg:empty{display:none}
+#realmap{position:relative;flex:1;background:#f8f9fe;min-height:275px;overflow:hidden}#realmap svg{position:absolute;inset:0;width:100%;height:100%}
+#realgrid{grid-template-columns:minmax(0,1.6fr) minmax(315px,1fr);gap:16px}
+#mobile select{margin:9px 0 14px;width:100%}#mobile .row{flex-wrap:wrap}
+#realmap #floor{bottom:0}#realgrid>*{min-width:0}#mir{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}#mir .ir{font-size:clamp(10px,2.9vw,13px)}
+#mobile .pidinputs label{min-width:0}#mobile .cardhead{flex-wrap:wrap;height:auto;padding-block:14px}
+#mobile .pill{white-space:nowrap}#realgrid .readings{margin:18px 0}
+#mobile button{min-height:44px}#nums,#mlog{font-size:.93rem}
+#nums .row,#mlog .row{border-top:1px solid var(--line);padding:10px 0}
+#mlog{margin-top:12px}#mobile .pidinputs{display:flex;gap:10px;margin:13px 0}
+#mobile .pidinputs input{width:100%;margin-top:6px}
+#code{display:block;font-family:monospace;font-size:1.4rem;color:var(--purple);letter-spacing:2px;margin:10px 0}
+#mobile .row small{font-size:.85rem}#livehistory{grid-column:1/-1}#mstop{position:relative}
+body.real #mobile .heading{position:sticky;top:0;z-index:3;background:#f6f7fb;padding:12px 0;margin:10px 0 10px}
+#pin{min-width:135px;flex:1}#mobile #confirmmsg{margin:9px 0 0;color:var(--purple)}
+@media(max-width:850px){#realgrid{grid-template-columns:1fr}#realmap{flex:none;aspect-ratio:2;min-height:160px}#mobile .pad{padding:16px}#mobile #mhelp{display:none}body.real #mobile .heading h1{font-size:1.35rem}#mobile .heading .actions{width:auto}#mobile .heading{align-items:center;gap:5px}#mobile .btns{display:block}#mobile button{white-space:normal}#mobile #demo .ic{display:none}#mobile #demo{font-size:.8rem}body.real .bar:after{font-size:.75rem}#mobile .heading .actions:has(#demo[hidden]){margin-left:auto}}
+@media(max-width:450px){#mobile .heading:has(#demo:not([hidden])) h1{display:none}#mobile .heading .actions{width:100%}#mobile .heading .actions:has(#demo[hidden]){width:auto}}
+

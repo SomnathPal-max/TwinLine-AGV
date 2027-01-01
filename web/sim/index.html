@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><title>TwinLine AGV · SIMULATION (Virtual Data Only)</title>
+<link rel="stylesheet" href="style.css"><link rel="icon" href="mark.svg">
+</head><body>
+<header><div class="wrap bar">
+<a class="brand" href="#dashboard"><img src="mark.svg" width="39" height="39" alt="">TwinLine <b>AGV</b></a>
+<nav><a href="#dashboard" data-icon="LayoutDashboard">Simulator</a><a href="#esp8266" data-icon="Wifi">Virtual ESP8266</a><a href="#tuning" data-icon="SlidersHorizontal">PID tuning</a><a href="#tests" data-icon="ClipboardCheck">Acceptance tests</a><a href="#log" data-icon="History">Sim log</a></nav>
+<div class="tools"><a class="bare" href="/" data-icon="Cable">Live Hardware</a><a class="bare" href="/sim">Guided Demo</a><button class="mode" data-act="settings" data-icon="Radio">SIMULATION</button><span class="divider"></span><button class="icon" data-act="wiring" aria-label="Hardware and wiring" title="Hardware &amp; wiring" data-icon="Cpu"></button><button class="icon" data-act="settings" aria-label="Simulator settings" title="Simulator settings" data-icon="Settings"></button><button class="avatar" data-act="about" aria-label="About Apex Warcode" title="Apex Warcode">AW</button></div>
+</div></header>
+<div class="simbanner"><div class="wrap row"><span><strong>SIMULATION</strong> · Virtual telemetry, Quick bench ready, simulated D12, injected faults, and synthetic PID only. Isolated from physical robot commands, history, and CSV.</span><a class="textlink" href="/">Open Live Hardware Dashboard →</a></div></div>
+<main class="wrap">
+<div class="heading"><div><div class="title"><h1 id="title">Mission control</h1></div><p id="sub"></p></div>
+<div class="actions"><button id="fake" data-act="faults" data-icon="FlaskConical">Simulate fault</button><button class="danger" data-act="emergency" data-icon="OctagonAlert" id="emergency">Emergency stop</button></div></div>
+<section id="dashboard">
+<div id="inspection" class="note row" hidden><span id="inspecttext"></span><button data-act="inspect">Mark inspected</button></div>
+<div id="reversalAlert" class="note row" hidden><span id="reversaltext"></span><button data-act="gotuning" class="primary">Open PID tuning</button></div>
+<div class="grid">
+<article class="mapcard" id="mapcard">
+<div class="cardhead"><h2>Digital twin</h2><span class="live" id="stream"></span><div class="spacer"></div><span class="mapname" data-icon="Layers">Lab floor</span><button data-act="expand" class="icon" id="expand" data-icon="Maximize2" title="Expand map" aria-label="Expand map"></button></div>
+<div id="map"><div id="floor"></div>
+<div class="zoom"><button data-act="in" data-icon="Plus" title="Zoom in" aria-label="Zoom in"></button><button data-act="out" data-icon="Minus" title="Zoom out" aria-label="Zoom out"></button><button data-act="fit" data-icon="LocateFixed" title="Reset view" aria-label="Reset view"></button></div>
+<div class="legend"><span><i></i>Active route</span><span><i></i>Guide track</span></div>
+</div>
+</article>
+<article class="mission"><div class="cardhead"><h2 id="missionTitle">Current mission</h2><span class="spacer"></span><span id="state" class="pill"></span></div>
+<div id="job"></div></article>
+<article id="tele"><div class="cardhead"><h2>Live telemetry</h2><span class="spacer"></span><span class="muted" id="freq">10 Hz</span></div><div class="metrics" id="metrics"></div></article>
+<article class="array"><div class="cardhead"><h2>IR sensor array</h2><span class="spacer"></span><span class="muted">QTR-8A</span></div><div class="readings" id="readings"></div><div class="centerstatus" id="centerstatus"></div></article>
+</div>
+<article class="recent"><div class="cardhead"><h2>Recent activity</h2><span class="spacer"></span><a href="#log" class="textlink">View mission log</a></div><div id="recent"></div></article>
+</section>
+<section id="esp8266" hidden></section>
+<section id="tuning" hidden></section>
+<section id="tests" hidden></section>
+<section id="log" hidden></section>
+<footer><span>TwinLine AGV &nbsp; / &nbsp; Apex Warcode</span><button class="bare" data-act="about" data-icon="CircleHelp">About the simulator</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dtitle"></dialog><div id="toast" role="status" aria-live="polite"></div>
+<script src="icons.js"></script><script src="floor.js"></script><script src="app.js"></script>
+</body></html>

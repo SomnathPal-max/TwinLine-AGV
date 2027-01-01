@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TwinLine · One delivery</title>
+<style>*{box-sizing:border-box} :root{color-scheme:dark;--bg:#071624;--panel:#10273a;--floor:#0b2132;--bay:#1d3a4c;--edge:#29495b;--stripe:#030f1c;--text:#f4fbfe;--muted:#a6becc;--mint:#49e4be;--gold:#ffc071;--strong:#032f31;--alarm:#ff856d}
+[data-theme=dusk]{--bg:#1c142b;--panel:#322240;--floor:#271b37;--bay:#443458;--edge:#5d4671;--stripe:#110c20;--text:#fff8f5;--muted:#d2bbde;--mint:#ffbe88;--gold:#e4aaff;--strong:#391930;--alarm:#ff839b}
+[data-theme=day]{color-scheme:light;--bg:#f4f4e9;--panel:#fffffb;--floor:#eef4ee;--bay:#d4e5dd;--edge:#bdd2cb;--stripe:#18353d;--text:#122e35;--muted:#48656a;--mint:#087769;--gold:#aa560d;--strong:white;--alarm:#ff856d}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 "Segoe UI",Arial,sans-serif}main,header{margin:auto;width:min(93%,1250px)}
+header,.brand,.tools,.title,.mapbar,.mapbar b,.bottom,.pair,.check,.byline,button{display:flex;align-items:center}header{padding:21px 0;border-bottom:1px solid var(--edge);gap:19px}.brand{font-size:23px;font-weight:790;letter-spacing:-1px;gap:9px}.brand span{color:var(--mint);margin-left:-4px}.badge{font:700 11px monospace;letter-spacing:1.4px;background:color-mix(in srgb,var(--gold) 11%,transparent);color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 34%,transparent);padding:6px 10px;border-radius:7px}.tools{margin-left:auto;gap:9px}
+button,select{cursor:pointer;min-height:44px;justify-content:center;gap:9px;background:var(--panel);border:1px solid var(--edge);color:var(--text);padding:9px 14px;border-radius:12px;font:600 14px "Segoe UI",sans-serif}button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}button:disabled{opacity:.46;cursor:default}button:enabled:hover,select:hover{border-color:var(--mint)}button:enabled:active{transform:scale(.98)}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}#voice[aria-pressed=true]{color:var(--mint)}
+h1,h2,p{margin:0}.title,.mapbar,.byline,.bottom{justify-content:space-between}.title{padding:clamp(16px,3.8vh,42px) 0 20px}.eyebrow,.byline b{font:700 12px/1.4 Consolas,monospace;letter-spacing:1.7px;color:var(--mint)}h1{font-size:clamp(27px,3.1vw,42px);letter-spacing:-1.45px;line-height:1.2;margin-top:4px}
+.layout{display:grid;grid-template-columns:minmax(0,2.22fr) minmax(320px,1fr);gap:20px}
+.stage,aside,dialog{background:var(--panel);border:1px solid var(--edge);border-radius:22px;overflow:hidden}
+.stage,aside{display:flex;flex-direction:column}.mapbar{padding:17px 23px;gap:8px;font-size:15px;border-bottom:1px solid var(--edge)}.mapbar>span{font-size:14px;color:var(--muted)}.mapbar>span b{display:inline;color:var(--mint);padding:0 6px}
+.led{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:11px;color:var(--mint);background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 15%,transparent)}
+#map{display:block;width:100%;flex:auto;background:var(--floor);overflow:hidden;min-height:0}
+.labels{font-size:20px;font-weight:700;text-anchor:middle;fill:var(--text)}
+.readouts{display:grid;grid-template-columns:1.3fr 1fr 1fr;padding:18px 0;border-top:1px solid var(--edge)}
+.readouts>div{padding:0 13%;border-left:1px solid var(--edge)}.readouts>div:first-child{border:none;padding-left:9%}
+small,.check,.byline span,.bottom{color:var(--muted);font-size:14px}.readouts strong{display:block;font-size:23px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+#bars{display:flex;height:29px;align-items:end;gap:5px;margin-top:3px}#bars i{flex:1;max-width:20px;border-radius:3px;background:var(--mint)}
+aside{padding:clamp(20px,2.2vw,33px)}.dots{display:flex;gap:7px;margin:13px 0 30px}.dots button{flex:1;padding:0;min-height:17px;border:none;position:relative;overflow:hidden}.dots button:after,.dots i{position:absolute;content:"";height:5px;left:0;top:6px;border-radius:5px}.dots button:after{background:var(--edge);width:100%}.dots i{background:var(--mint);z-index:1}.dots [aria-current=true]:after{background:color-mix(in srgb,var(--mint) 33%,var(--panel))}
+h2{font-size:clamp(25px,2.25vw,33px);line-height:1.12;letter-spacing:-.85px;margin-bottom:14px}
+#caption,dialog p{font-size:clamp(17px,1.37vw,20px);line-height:1.55;color:var(--muted);margin-bottom:20px}#caption{min-height:7.5em}.controls{margin-top:auto}.solid{background:var(--mint);color:var(--strong);width:100%;min-height:56px;font-size:18px;font-weight:750;border:none}.pair{gap:9px;margin:10px 0 18px}.pair button{flex:1}.pair #restart{flex:none;font-size:22px;padding-block:4px}.check{gap:6px;cursor:pointer}input{width:18px;height:18px;accent-color:var(--mint);margin:0 4px 0 0}
+.bottom{padding:12px 2px 26px;gap:12px}.bottom button{border:none;color:var(--mint);background:none;padding:4px 0;white-space:nowrap}
+dialog{width:min(500px,94vw);color:var(--text);padding:24px;overflow:auto}dialog::backdrop{background:#03121bd9}.close{float:right}dialog h2{padding-top:6px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}[hidden]{display:none!important}
+body[data-stop=true] .led,body[data-stop=true] #drive,body[data-stop=true] #range{color:#f76352}body[data-stop=true][data-theme=day] #drive,body[data-stop=true][data-theme=day] #range{color:#b32921}
+@media(max-width:970px){.layout{grid-template-columns:minmax(0,1.7fr) 290px;gap:12px}.mapbar{padding:14px}.readouts>div{padding-inline:8%}.dots{margin:8px 0 15px}aside{padding:18px}.readouts strong{font-size:20px}}
+@media(max-width:780px){.layout{display:block}aside{margin-top:12px}.title{padding:15px 0}header{gap:9px;padding-block:12px;flex-wrap:wrap}.badge{font-size:10px;padding:6px}.brand{font-size:19px;gap:6px}.brand svg{width:31px;height:31px}.tools{gap:5px}.tools button,.tools select{min-height:38px;padding:6px 9px;font-size:13px}#caption{min-height:0;margin-bottom:12px;font-size:16px}h2{font-size:23px;margin-bottom:6px}.mapbar,.mapbar>span{font-size:12px}.mapbar{padding:11px 14px}.readouts{padding:9px 0}.readouts small{font-size:12px}.readouts strong{font-size:18px}#bars{height:21px;gap:3px}.dots{margin:3px 0 8px}.pair{margin-bottom:11px}.solid{min-height:46px}.bottom{font-size:12px}.labels{font-size:23px}#full{padding:8px}}
+@media(max-width:520px){.eyebrow{display:none}.title{padding:10px 0}.brand{margin-right:auto}.tools{margin:0;width:100%;justify-content:space-between}.badge{margin-left:auto}header{padding-bottom:8px}.stage,aside{border-radius:15px}h1{font-size:24px}.mapbar>span b{padding:0 1px}.readouts>div{padding:0 8%}.mapbar,.mapbar>span{font-size:11px}#full{min-height:37px}.readouts small{font-size:11px}.labels{font-size:24px}.bottom{align-items:baseline}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 42 42" width="40" height="40" aria-hidden="true"><rect width="42" height="42" rx="13" fill="var(--mint)"/><g stroke="var(--strong)" stroke-linecap="round" fill="none" stroke-width="3.8"><path d="M10 29V18Q10 11 17 11H31M32 13V24Q32 31 25 31H11M18 21H24"/></g></svg>TwinLine<span>AGV</span></div><div class="badge">SIMULATION</div>
+<div class="tools"><button id="voice" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg><span id="voiceName">Voice on</span></button>
+<label><span class="sr">Color theme</span><select id="palette"><option value="harbor">Lagoon</option><option value="dusk">Sunset</option><option value="day">Daylight</option></select></label></div></header>
+<main><div class="title"><div><p class="eyebrow">APEX WARCODE &nbsp; / &nbsp; ROBOTICS LAB</p><h1>One box, three stations</h1></div><button id="full" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button></div>
+<div class="layout">
+<section class="stage" aria-label="Animated demonstration">
+<div class="mapbar"><b><span class="led"></span><span id="state">At the store</span></b><span>Parts store <b>→</b> Inspection</span></div>
+<svg id="map" viewBox="0 0 800 410" role="img" aria-label="A delivery robot follows a loop from the parts store past assembly to inspection.">
+<defs>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle r="1.35" cx="6" cy="6" fill="var(--muted)" opacity=".19"/></pattern>
+<pattern id="cross" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="5" height="12" fill="var(--gold)" opacity=".58"/></pattern>
+<linearGradient id="robotpaint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#faffff"/><stop offset="1" stop-color="#93c8d0"/></linearGradient>
+<linearGradient id="beams"><stop stop-color="currentColor" stop-opacity=".5"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/></linearGradient>
+<g id="carton"><path fill="#ae6226" d="M-16-7v20l16 8 16-8V-7z"/><path fill="#ffbe62" d="M-16-7L0 1v20l-16-8Z"/><path fill="#ffdb93" d="M-16-7L0-15 16-7 0 1Z"/><path stroke="#f59b46" stroke-width="4" d="M-8-11L8-3v8"/><path stroke="#79451d" stroke-width="2" d="M-12 6l7 3"/></g>
+<g id="bay"><rect x="-83" y="-56" width="166" height="91" rx="14" fill="var(--bay)" stroke="var(--edge)" stroke-width="2"/><rect x="-55" y="22" width="110" height="9" fill="url(#cross)"/></g>
+<g id="mark"><rect x="-9" y="-21" width="18" height="42" rx="3" fill="var(--stripe)" stroke="var(--floor)" stroke-width="2"/></g>
+<path id="road" d="M127 163H672 A63 63 0 0 1 735 226 V265 A63 63 0 0 1 672 328 H127 A63 63 0 0 1 64 265V226A63 63 0 0 1 127 163Z"/>
+<g id="arrow"><path d="M-5-6L2 0 -5 6" stroke="var(--muted)" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</defs>
+<rect width="800" height="410" fill="url(#grid)"/>
+<g opacity=".66" fill="none" stroke="var(--edge)" stroke-width="2"><path d="M16 39V16H39M761 16h23v23M784 371v23h-23M39 394H16v-23"/></g>
+<use href="#road" fill="none" stroke="var(--edge)" stroke-width="53"/><use href="#road" stroke="var(--bay)" stroke-width="49" fill="none"/>
+<use href="#road" stroke="var(--stripe)" stroke-width="12" fill="none"/>
+<use href="#road" id="trail" stroke="var(--mint)" stroke-linecap="round" stroke-width="7" fill="none"/>
+<g id="direction"></g>
+<g transform="translate(127 163)"><use href="#mark"/></g><g transform="translate(672 163)"><use href="#mark"/></g><g transform="translate(400 328)"><use href="#mark"/></g>
+<g transform="translate(127 95)"><use href="#bay"/><path stroke="#56748a" stroke-width="6" fill="none" d="M-49 15V-44H49V15M-49-15H49M-49 13H49"/><g transform="translate(-29 -3) scale(.68)"><use href="#carton"/><use href="#carton" x="43"/><use href="#carton" x="84"/><use href="#carton" x="10" y="-40"/><use href="#carton" x="59" y="-40"/></g></g>
+<g transform="translate(672 95)"><use href="#bay"/><path d="M-42 13h84" stroke="#6c91a3" stroke-width="9"/><path d="M-29 6V-5" stroke="var(--gold)" stroke-width="20"/>
+<g id="arm"><path d="M-29-7L-9-39 22-24" stroke="#f5a94b" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/><g fill="#254557" stroke="#ffcd80" stroke-width="3"><circle cx="-9" cy="-39" r="7"/><circle cx="22" cy="-24" r="6"/></g><path d="M22-18v4m-6 9v-8h12v8" fill="none" stroke="#80a6b0" stroke-width="4"/></g></g>
+<g transform="translate(400 256)"><use href="#bay"/><rect x="-48" y="-10" width="96" height="25" rx="6" fill="#3f5c70"/><path d="M-39-6v16m13 0V-6m13 0v16m13 0V-6m13 0v16m13 0V-6m13 0v16" stroke="#86a4b9" stroke-width="5"/><path d="M-32 8v-44h64V8" stroke="#638ca4" fill="none" stroke-width="9"/><rect x="-15" y="-42" width="30" height="15" rx="4" fill="var(--mint)"/><path id="scan" d="M-25-12H25" stroke="var(--mint)" stroke-width="4"/></g>
+<g class="labels"><text x="127" y="29">01 · Parts store</text><text x="672" y="29">02 · Assembly</text><text x="400" y="389">03 · Inspection</text></g>
+<g id="obstacle" transform="translate(452 162)" opacity="0"><circle r="36" fill="var(--alarm)" opacity=".15"/><use href="#carton" transform="scale(1.27)"/><rect x="-71" y="-67" width="142" height="30" rx="10" fill="var(--alarm)"/><text x="0" y="-46" font-size="17" fill="#241921" font-weight="800" text-anchor="middle">Path blocked</text></g>
+<g id="vehicle" transform="translate(127 163)">
+<g id="sonar" color="var(--mint)"><path d="M27-10L91-31V31L27 10Z" fill="url(#beams)"/><g stroke="currentColor" stroke-width="2.7" fill="none" id="waves"><path d="M40-12q7 12 0 24M54-16q9 16 0 32M69-21q12 21 0 42"/></g></g>
+<g fill="#091523" stroke="#688198" stroke-width="2"><rect x="-21" y="-28" width="42" height="14" rx="5"/><rect x="-21" y="14" width="42" height="14" rx="5"/></g>
+<path id="tread" d="M-18-24h36M-18 24h36" stroke="#b3c5ca" stroke-dasharray="3 6" stroke-width="4"/>
+<rect x="-32" y="-22" width="64" height="44" rx="13" fill="url(#robotpaint)" stroke="#0d2435" stroke-width="2"/>
+<rect x="-27" y="-17" width="43" height="34" rx="7" fill="#224659"/><path d="M20-11l6 11-6 11" fill="none" stroke="#0c5760" stroke-width="4"/><rect x="-34" y="-8" width="5" height="16" rx="2" fill="var(--gold)"/>
+<g id="lights"></g>
+</g>
+<g id="parcel" transform="translate(127 160)"><use href="#carton"/></g>
+<g id="done" opacity="0" transform="translate(460 250)"><circle r="18" fill="var(--mint)"/><path d="M-9 0l6 6L9-7" stroke="var(--strong)" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+</svg>
+<div class="readouts"><div><small>Line sensors</small><div id="bars" aria-label="Eight simulated infrared sensors"></div></div><div><small>Front range</small><strong id="range">—</strong></div><div><small>Motor drive</small><strong id="drive">Off</strong></div></div>
+</section>
+<aside>
+<div class="byline"><b id="step">STEP 01 / 06</b><span id="mode">Auto play</span></div>
+<div class="dots" id="dots"></div><div aria-live="polite"><h2 id="topic">Load the parcel</h2><p id="caption"></p></div>
+<div class="controls"><button id="play" class="solid">▶ &nbsp; Start demo</button>
+<div class="pair"><button id="prev">← Back</button><button id="next">Next →</button><button id="restart" aria-label="Restart demo" title="Restart demo">↺</button></div>
+<label class="check"><input type="checkbox" id="manual"> Wait after each step</label></div>
+</aside></div>
+<div class="bottom"><div id="notice" role="status">Practice only · No hardware connection</div><button id="guide">How to present</button></div>
+<dialog id="help"><form method="dialog"><button class="close">Close</button></form><h2>Show your team</h2><p>Press Start demo. Watch the box, then the eight sensor bars. The red obstacle shows why the motors stop.</p><p>Choose “Wait after each step” to explain the picture. Press Next when your team is ready. The operator’s check and resume are acted out in the demo.</p><p>Press Space to play or pause. Use ← and → to move between steps. Turn voice on to hear the captions with an English voice installed on your device.</p><p>All readings here are examples. Real robot control lives on a separate page.</p></dialog>
+</main><script>'use strict';
+const $=id=>document.getElementById(id), text=(id,v)=>$(id).textContent=v;
+const steps=[
+ ['Load the parcel','At the store','We load a box at the parts store. TwinLine will follow the black tape past Assembly and deliver the box to Inspection.'],
+ ['Follow the tape','Following tape','Watch the eight bars. Each one represents a sensor. When the tape moves to one side, the controller adjusts the two motors to steer back.'],
+ ['Stop for a box','Path blocked','The front sensor sees a box only eighteen centimetres away. That is below our twenty-five centimetre limit, so the controller switches off the motor drive.'],
+ ['Check the lane','Waiting for a check','The operator removes the box and checks the lane. The robot stays still until the operator clears the fault and selects Resume.'],
+ ['Count the stripes','Passing Assembly','There is a wide black stripe at Assembly. Several sensors see it together. That is the first station after the store, so we keep going.'],
+ ['Deliver the parcel','Approaching Inspection','The second stripe marks Inspection. The robot stops. A team member collects the box and confirms the delivery.']
+];
+const route=$('road'),len=route.getTotalLength(),assembly=545,inspection=545+Math.PI*63+39+272;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const synth=window.speechSynthesis,available=!!synth&&typeof window.SpeechSynthesisUtterance==='function';
+let index=0,p=0,run=false,finished=false,read=available,manual=false,last=0,waiting=0,serial=0,speaking=false,said=null,pausedVoice=false,failed=false,expected=0;
+const clamp=v=>Math.max(0,Math.min(1,v)), ease=x=>{let u=clamp(x);return u*u*(3-2*u)};
+const svg=(id,k,v)=>$(id).setAttribute(k,v);
+function point(d){const a=route.getPointAtLength(d),b=route.getPointAtLength(d+.4);return [a.x,a.y,Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI]}
+let arrows='';
+for(let d=55;d<len;d+=79){if([0,assembly,inspection,len].some(n=>Math.abs(d-n)<38))continue;
+ let [x,y,r]=point(d);arrows+='<use href="#arrow" transform="translate('+x+' '+y+') rotate('+r+') translate(0 16)"/>'}
+$('direction').innerHTML=arrows;
+$('bars').innerHTML=Array.from({length:8},(_,i)=>'<i id="b'+i+'"></i>').join('');
+$('lights').innerHTML=Array.from({length:8},(_,i)=>'<circle id="led'+i+'" cx="32" cy="'+(i*4.9-17.15)+'" r="2" fill="#00ffa7"/>').join('');
+$('dots').innerHTML=steps.map(([s],i)=>'<button id="s'+i+'" title="'+s+'" aria-label="Go to step '+(i+1)+', '+s+'"><i id="pr'+i+'"></i></button>').join('');
+function announce(){
+ text('topic',steps[index][0]);text('caption',steps[index][2]);text('step','STEP 0'+(index+1)+' / 06');
+ text('mode',manual?'Step by step':'Auto play');
+ $('prev').disabled=index===0&&p===0;$('next').disabled=index===5;
+ text('play',finished?'↻  Replay demo':run?'Ⅱ  Pause':p===1&&index<5?'▶  Next step':p>0?'▶  Continue':index===0?'▶  Start demo':'▶  Play step');
+ text('voiceName',!available?'Captions':read?'Voice on':'Voice off');$('voice').setAttribute('aria-pressed',String(read));$('voice').disabled=!available;
+ text('notice',!available||failed?'Voice unavailable. Captions are on.':finished?'Delivery complete · Simulation only':'Practice only · No hardware connection');
+ for(let i=0;i<6;i++)$('s'+i).setAttribute('aria-current',String(index===i));
+}
+function draw(){
+ const t=reduced?Math.round(p*4)/4:p;
+ const d=[0,225*ease(t),225,225+227*ease((t-.55)/.45),452+425*ease(t),877+(inspection-877)*ease(t/.63)][index];
+ const [x,y,r]=point(d),time=(index+t)*9;
+ const moving=(index===1&&t>0&&t<1)||(index===3&&t>.55&&t<1)||(index===4&&t<1)||(index===5&&t<.63);
+ const block=index===2||index===3&&t<.33;
+ const removed=index===3?ease(t/.33):0,loaded=index===0?ease(t/.57):1,unload=index===5?ease((t-.68)/.25):0;
+ const marker=[0,assembly,inspection].some(m=>Math.abs(m-d)<20);
+ document.body.dataset.stop=String(block);
+ svg('vehicle','transform','translate('+x+' '+y+') rotate('+r+')');
+ svg('tread','stroke-dashoffset',d*.9);
+ svg('trail','stroke-dasharray',d+' '+(len+1));svg('trail','opacity',d?1:0);
+ svg('parcel','transform','translate('+(x-4*Math.cos(r*Math.PI/180))+' '+(y-4-67*(1-loaded)-72*unload)+')');
+ svg('obstacle','opacity',block?1-removed:0);svg('obstacle','transform','translate(452 '+(162-64*removed)+')');
+ svg('sonar','color',block?'var(--alarm)':'var(--mint)');svg('sonar','opacity',moving||block?1:.17);
+ svg('waves','opacity',.6+.38*Math.sin(time*4));svg('arm','transform','rotate('+(index===4?Math.sin(t*12)*16:0)+' -29 -7)');
+ svg('scan','transform','translate(0 '+(index===5?Math.sin(t*28)*12:0)+')');svg('done','opacity',unload);
+ let mid=3.5+(moving?Math.sin(time*2.6)*1.1:0);
+ for(let i=0;i<8;i++){let h=marker?92:10+85*Math.exp(-Math.pow(i-mid,2)*.76);
+  $('b'+i).style.height=h+'%';$('b'+i).style.opacity=.25+h*.0075;svg('led'+i,'opacity',.15+h*.008)}
+ text('drive',moving?(run?'On':'Paused'):'Off');text('range',block?'18 cm':moving?Math.round(85+8*Math.sin(time))+' cm':'85 cm');
+ text('state',finished?'Delivered':block?'Path blocked':index===3?(moving?'Resumed':'Operator check'):index===5&&t>=.63?(unload===1?'Delivered':'At Inspection'):steps[index][1]);
+ for(let i=0;i<6;i++)$('pr'+i).style.width=(i<index?100:i===index?p*100:0)+'%';
+}
+function stopVoice(){serial++;speaking=false;pausedVoice=false;said=null;if(available){synth.cancel();if(synth.paused)synth.resume()}}
+function speak(){
+ stopVoice();if(!read||!available)return;
+ const id=serial;
+ try{
+  const line=new SpeechSynthesisUtterance(steps[index][2]);said=line;
+  const voices=synth.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
+  let voice=voices.find(v=>v.localService&&v.lang==='en-IN')||voices.find(v=>v.localService)||voices.find(v=>v.lang==='en-IN')||voices[0];
+  if(voice)line.voice=voice;line.lang=voice?.lang||'en-IN';line.rate=.98;
+  line.onend=()=>{if(id===serial)speaking=false};
+  line.onerror=()=>{if(id===serial){speaking=false;failed=true;announce()}};
+  speaking=true;failed=false;synth.speak(line);
+ }catch{failed=true;speaking=false}
+}
+function jump(i,play=true){
+ stopVoice();index=Math.max(0,Math.min(i,5));p=0;waiting=0;finished=false;run=play;last=performance.now();
+ expected=Math.max(8100,steps[index][2].split(' ').length*365);if(play)speak();announce();draw()
+}
+function pause(){run=false;if(speaking&&synth.speaking){synth.pause();pausedVoice=true}else stopVoice();announce();draw()}
+function toggle(){
+ if(finished)return jump(0);
+ if(run)return pause();
+ if(p===1)return jump(index+1);
+ if(p===0)return jump(index);
+ last=performance.now();run=true;if(pausedVoice){synth.resume();pausedVoice=false}else if(read&&p<.25)speak();announce();draw();
+}
+function loop(now){
+ if(run){
+  const dt=Math.min(100,Math.max(0,now-last));last=now;p=clamp(p+dt/expected);
+  if(p===1){
+   waiting+=dt;
+   if(speaking&&waiting>9000){stopVoice();failed=true}
+   if(!speaking&&waiting>400){
+    if(index===5||manual){run=false;finished=index===5;announce()}
+    else jump(index+1)
+   }
+  }
+  draw();
+ }
+ requestAnimationFrame(loop)
+}
+$('play').onclick=toggle;$('prev').onclick=()=>jump(index-1);$('next').onclick=()=>jump(index+1);
+$('restart').onclick=()=>jump(0,false);
+$('voice').onclick=()=>{read=!read;if(!read){stopVoice();failed=false}else if(run)speak();announce()};
+$('manual').onchange=()=>{manual=$('manual').checked;announce()};
+$('palette').onchange=()=>{document.body.dataset.theme=$('palette').value};
+$('full').hidden=!document.fullscreenEnabled;
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{text('notice','Fullscreen unavailable in this browser.')}};
+$('guide').onclick=()=>{if(run)pause();$('help').showModal()};
+for(let i=0;i<6;i++)$('s'+i).onclick=()=>jump(i);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)pause()});
+document.addEventListener('keydown',e=>{
+ if($('help').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
+ if(e.key==='ArrowRight'&&index<5)jump(index+1);
+ if(e.key==='ArrowLeft'&&index>0)jump(index-1)
+});
+window.addEventListener('pagehide',stopVoice);jump(0,false);requestAnimationFrame(loop);
+</script></body></html>

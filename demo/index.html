@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TwinLine · One delivery</title>
+<style>/*STYLE*/</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 42 42" width="40" height="40" aria-hidden="true"><rect width="42" height="42" rx="13" fill="var(--mint)"/><g stroke="var(--strong)" stroke-linecap="round" fill="none" stroke-width="3.8"><path d="M10 29V18Q10 11 17 11H31M32 13V24Q32 31 25 31H11M18 21H24"/></g></svg>TwinLine<span>AGV</span></div><div class="badge">SIMULATION</div>
+<div class="tools"><button id="voice" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg><span id="voiceName">Voice on</span></button>
+<label><span class="sr">Color theme</span><select id="palette"><option value="harbor">Lagoon</option><option value="dusk">Sunset</option><option value="day">Daylight</option></select></label></div></header>
+<main><div class="title"><div><p class="eyebrow">APEX WARCODE &nbsp; / &nbsp; ROBOTICS LAB</p><h1>One box, three stations</h1></div><button id="full" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button></div>
+<div class="layout">
+<section class="stage" aria-label="Animated demonstration">
+<div class="mapbar"><b><span class="led"></span><span id="state">At the store</span></b><span>Parts store <b>→</b> Inspection</span></div>
+<svg id="map" viewBox="0 0 800 410" role="img" aria-label="A delivery robot follows a loop from the parts store past assembly to inspection.">
+<defs>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle r="1.35" cx="6" cy="6" fill="var(--muted)" opacity=".19"/></pattern>
+<pattern id="cross" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="5" height="12" fill="var(--gold)" opacity=".58"/></pattern>
+<linearGradient id="robotpaint" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#faffff"/><stop offset="1" stop-color="#93c8d0"/></linearGradient>
+<linearGradient id="beams"><stop stop-color="currentColor" stop-opacity=".5"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/></linearGradient>
+<g id="carton"><path fill="#ae6226" d="M-16-7v20l16 8 16-8V-7z"/><path fill="#ffbe62" d="M-16-7L0 1v20l-16-8Z"/><path fill="#ffdb93" d="M-16-7L0-15 16-7 0 1Z"/><path stroke="#f59b46" stroke-width="4" d="M-8-11L8-3v8"/><path stroke="#79451d" stroke-width="2" d="M-12 6l7 3"/></g>
+<g id="bay"><rect x="-83" y="-56" width="166" height="91" rx="14" fill="var(--bay)" stroke="var(--edge)" stroke-width="2"/><rect x="-55" y="22" width="110" height="9" fill="url(#cross)"/></g>
+<g id="mark"><rect x="-9" y="-21" width="18" height="42" rx="3" fill="var(--stripe)" stroke="var(--floor)" stroke-width="2"/></g>
+<path id="road" d="M127 163H672 A63 63 0 0 1 735 226 V265 A63 63 0 0 1 672 328 H127 A63 63 0 0 1 64 265V226A63 63 0 0 1 127 163Z"/>
+<g id="arrow"><path d="M-5-6L2 0 -5 6" stroke="var(--muted)" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</defs>
+<rect width="800" height="410" fill="url(#grid)"/>
+<g opacity=".66" fill="none" stroke="var(--edge)" stroke-width="2"><path d="M16 39V16H39M761 16h23v23M784 371v23h-23M39 394H16v-23"/></g>
+<use href="#road" fill="none" stroke="var(--edge)" stroke-width="53"/><use href="#road" stroke="var(--bay)" stroke-width="49" fill="none"/>
+<use href="#road" stroke="var(--stripe)" stroke-width="12" fill="none"/>
+<use href="#road" id="trail" stroke="var(--mint)" stroke-linecap="round" stroke-width="7" fill="none"/>
+<g id="direction"></g>
+<g transform="translate(127 163)"><use href="#mark"/></g><g transform="translate(672 163)"><use href="#mark"/></g><g transform="translate(400 328)"><use href="#mark"/></g>
+<g transform="translate(127 95)"><use href="#bay"/><path stroke="#56748a" stroke-width="6" fill="none" d="M-49 15V-44H49V15M-49-15H49M-49 13H49"/><g transform="translate(-29 -3) scale(.68)"><use href="#carton"/><use href="#carton" x="43"/><use href="#carton" x="84"/><use href="#carton" x="10" y="-40"/><use href="#carton" x="59" y="-40"/></g></g>
+<g transform="translate(672 95)"><use href="#bay"/><path d="M-42 13h84" stroke="#6c91a3" stroke-width="9"/><path d="M-29 6V-5" stroke="var(--gold)" stroke-width="20"/>
+<g id="arm"><path d="M-29-7L-9-39 22-24" stroke="#f5a94b" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/><g fill="#254557" stroke="#ffcd80" stroke-width="3"><circle cx="-9" cy="-39" r="7"/><circle cx="22" cy="-24" r="6"/></g><path d="M22-18v4m-6 9v-8h12v8" fill="none" stroke="#80a6b0" stroke-width="4"/></g></g>
+<g transform="translate(400 256)"><use href="#bay"/><rect x="-48" y="-10" width="96" height="25" rx="6" fill="#3f5c70"/><path d="M-39-6v16m13 0V-6m13 0v16m13 0V-6m13 0v16m13 0V-6m13 0v16" stroke="#86a4b9" stroke-width="5"/><path d="M-32 8v-44h64V8" stroke="#638ca4" fill="none" stroke-width="9"/><rect x="-15" y="-42" width="30" height="15" rx="4" fill="var(--mint)"/><path id="scan" d="M-25-12H25" stroke="var(--mint)" stroke-width="4"/></g>
+<g class="labels"><text x="127" y="29">01 · Parts store</text><text x="672" y="29">02 · Assembly</text><text x="400" y="389">03 · Inspection</text></g>
+<g id="obstacle" transform="translate(452 162)" opacity="0"><circle r="36" fill="var(--alarm)" opacity=".15"/><use href="#carton" transform="scale(1.27)"/><rect x="-71" y="-67" width="142" height="30" rx="10" fill="var(--alarm)"/><text x="0" y="-46" font-size="17" fill="#241921" font-weight="800" text-anchor="middle">Path blocked</text></g>
+<g id="vehicle" transform="translate(127 163)">
+<g id="sonar" color="var(--mint)"><path d="M27-10L91-31V31L27 10Z" fill="url(#beams)"/><g stroke="currentColor" stroke-width="2.7" fill="none" id="waves"><path d="M40-12q7 12 0 24M54-16q9 16 0 32M69-21q12 21 0 42"/></g></g>
+<g fill="#091523" stroke="#688198" stroke-width="2"><rect x="-21" y="-28" width="42" height="14" rx="5"/><rect x="-21" y="14" width="42" height="14" rx="5"/></g>
+<path id="tread" d="M-18-24h36M-18 24h36" stroke="#b3c5ca" stroke-dasharray="3 6" stroke-width="4"/>
+<rect x="-32" y="-22" width="64" height="44" rx="13" fill="url(#robotpaint)" stroke="#0d2435" stroke-width="2"/>
+<rect x="-27" y="-17" width="43" height="34" rx="7" fill="#224659"/><path d="M20-11l6 11-6 11" fill="none" stroke="#0c5760" stroke-width="4"/><rect x="-34" y="-8" width="5" height="16" rx="2" fill="var(--gold)"/>
+<g id="lights"></g>
+</g>
+<g id="parcel" transform="translate(127 160)"><use href="#carton"/></g>
+<g id="done" opacity="0" transform="translate(460 250)"><circle r="18" fill="var(--mint)"/><path d="M-9 0l6 6L9-7" stroke="var(--strong)" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+</svg>
+<div class="readouts"><div><small>Line sensors</small><div id="bars" aria-label="Eight simulated infrared sensors"></div></div><div><small>Front range</small><strong id="range">—</strong></div><div><small>Motor drive</small><strong id="drive">Off</strong></div></div>
+</section>
+<aside>
+<div class="byline"><b id="step">STEP 01 / 06</b><span id="mode">Auto play</span></div>
+<div class="dots" id="dots"></div><div aria-live="polite"><h2 id="topic">Load the parcel</h2><p id="caption"></p></div>
+<div class="controls"><button id="play" class="solid">▶ &nbsp; Start demo</button>
+<div class="pair"><button id="prev">← Back</button><button id="next">Next →</button><button id="restart" aria-label="Restart demo" title="Restart demo">↺</button></div>
+<label class="check"><input type="checkbox" id="manual"> Wait after each step</label></div>
+</aside></div>
+<div class="bottom"><div id="notice" role="status">Practice only · No hardware connection</div><button id="guide">How to present</button></div>
+<dialog id="help"><form method="dialog"><button class="close">Close</button></form><h2>Show your team</h2><p>Press Start demo. Watch the box, then the eight sensor bars. The red obstacle shows why the motors stop.</p><p>Choose “Wait after each step” to explain the picture. Press Next when your team is ready. The operator’s check and resume are acted out in the demo.</p><p>Press Space to play or pause. Use ← and → to move between steps. Turn voice on to hear the captions with an English voice installed on your device.</p><p>All readings here are examples. Real robot control lives on a separate page.</p></dialog>
+</main><script>/*APP*/</script></body></html>
